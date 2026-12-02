@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extensionName__",
+  "description": "__MSG_extensionDescription__",
+  "version": "0.1.0",
+  "icons": {
+    "16": "icon/16.png",
+    "32": "icon/32.png",
+    "48": "icon/48.png",
+    "96": "icon/96.png",
+    "128": "icon/128.png"
+  },
+  "default_locale": "en",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "scripting",
+    "contextMenus",
+    "alarms"
+  ],
+  "optional_host_permissions": ["<all_urls>"],
+  "minimum_chrome_version": "120",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAu5pINWdQvoJpkPJNXgEEYBQz3tyWkEv+o2cWkclt2ZMdGf1zdPoktB8ljeMr0GVZU1iS5BiaVdcavwzUctTP4c48qwUhtzfpjz7GXDO73nsZsGwaqyg2/pMPWZyHADMbB5B6mJMQ0EBrh5mMKploIXGnY33+/WfPI1Cr20kaU7wsmdDNJodRKiA8uO0Wd/Tw7iRvdHXpx3MvTpeFPIXeT+XJIlucqh8kYxkhPamiayM2oMmnYoLHBqIUsa/0bKdHRnScTXC0CvCsenJXjNUe7krZcwl1VBOlaaorDuxIS33Gx0GXA16rdBeDHFcW/yeoCt14Xo85XxfyrBL6GiNURwIDAQAB",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "options_ui": {
+    "open_in_tab": false,
+    "page": "options.html"
+  }
+}

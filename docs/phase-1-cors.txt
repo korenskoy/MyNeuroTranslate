@@ -1,0 +1,120 @@
+Anthropic SDK POST https://api.anthropic.com/v1/messages
+  accept, anthropic-beta, anthropic-dangerous-direct-browser-access, anthropic-version, authorization, content-type, user-agent, x-stainless-arch, x-stainless-helper-method, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version, x-stainless-timeout
+  chrome-extension: HTTP/2 200 · allowed
+    {"access-control-allow-methods":"DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT","access-control-allow-credentials":"true","access-control-allow-headers":"anthropic-beta, anthropic-dangerous-direct-browser-access, anthropic-version, authorization, content-type, user-agent, x-stainless-arch, x-stainless-helper-method, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version, x-stainless-timeout","access-control-allow-origin":"*"}
+  moz-extension: HTTP/2 200 · allowed
+    {"access-control-allow-methods":"DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT","access-control-allow-credentials":"true","access-control-allow-headers":"anthropic-beta, anthropic-dangerous-direct-browser-access, anthropic-version, authorization, content-type, user-agent, x-stainless-arch, x-stainless-helper-method, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version, x-stainless-timeout","access-control-allow-origin":"*"}
+Anthropic SDK POST https://api.anthropic.com/v1/messages
+  accept, anthropic-dangerous-direct-browser-access, anthropic-version, authorization, content-type, user-agent, x-stainless-arch, x-stainless-helper-method, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version, x-stainless-timeout
+  chrome-extension: HTTP/2 200 · allowed
+    {"access-control-allow-methods":"DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT","access-control-allow-credentials":"true","access-control-allow-headers":"anthropic-dangerous-direct-browser-access, anthropic-version, authorization, content-type, user-agent, x-stainless-arch, x-stainless-helper-method, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version, x-stainless-timeout","access-control-allow-origin":"*"}
+  moz-extension: HTTP/2 200 · allowed
+    {"access-control-allow-methods":"DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT","access-control-allow-credentials":"true","access-control-allow-headers":"anthropic-dangerous-direct-browser-access, anthropic-version, authorization, content-type, user-agent, x-stainless-arch, x-stainless-helper-method, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version, x-stainless-timeout","access-control-allow-origin":"*"}
+Anthropic SDK GET https://api.anthropic.com/v1/models
+  accept, anthropic-dangerous-direct-browser-access, anthropic-version, authorization, user-agent, x-stainless-arch, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version, x-stainless-timeout
+  chrome-extension: HTTP/2 200 · allowed
+    {"access-control-allow-methods":"DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT","access-control-allow-credentials":"true","access-control-allow-headers":"anthropic-dangerous-direct-browser-access, anthropic-version, authorization, user-agent, x-stainless-arch, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version, x-stainless-timeout","access-control-allow-origin":"*"}
+  moz-extension: HTTP/2 200 · allowed
+    {"access-control-allow-methods":"DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT","access-control-allow-credentials":"true","access-control-allow-headers":"anthropic-dangerous-direct-browser-access, anthropic-version, authorization, user-agent, x-stainless-arch, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version, x-stainless-timeout","access-control-allow-origin":"*"}
+Anthropic SDK GET https://api.anthropic.com/v1/models/claude-opus-5-5
+  accept, anthropic-dangerous-direct-browser-access, anthropic-version, authorization, user-agent, x-stainless-arch, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version, x-stainless-timeout
+  chrome-extension: HTTP/2 200 · allowed
+    {"access-control-allow-methods":"DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT","access-control-allow-credentials":"true","access-control-allow-headers":"anthropic-dangerous-direct-browser-access, anthropic-version, authorization, user-agent, x-stainless-arch, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version, x-stainless-timeout","access-control-allow-origin":"*"}
+  moz-extension: HTTP/2 200 · allowed
+    {"access-control-allow-methods":"DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT","access-control-allow-credentials":"true","access-control-allow-headers":"anthropic-dangerous-direct-browser-access, anthropic-version, authorization, user-agent, x-stainless-arch, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version, x-stainless-timeout","access-control-allow-origin":"*"}
+Anthropic filtered POST https://api.anthropic.com/v1/messages
+  accept, anthropic-beta, anthropic-dangerous-direct-browser-access, anthropic-version, authorization, content-type
+  chrome-extension: HTTP/2 200 · allowed
+    {"access-control-allow-methods":"DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT","access-control-allow-credentials":"true","access-control-allow-headers":"anthropic-beta, anthropic-dangerous-direct-browser-access, anthropic-version, authorization, content-type","access-control-allow-origin":"*"}
+  moz-extension: HTTP/2 200 · allowed
+    {"access-control-allow-methods":"DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT","access-control-allow-credentials":"true","access-control-allow-headers":"anthropic-beta, anthropic-dangerous-direct-browser-access, anthropic-version, authorization, content-type","access-control-allow-origin":"*"}
+Anthropic filtered POST https://api.anthropic.com/v1/messages
+  accept, anthropic-dangerous-direct-browser-access, anthropic-version, authorization, content-type
+  chrome-extension: HTTP/2 200 · allowed
+    {"access-control-allow-methods":"DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT","access-control-allow-credentials":"true","access-control-allow-headers":"anthropic-dangerous-direct-browser-access, anthropic-version, authorization, content-type","access-control-allow-origin":"*"}
+  moz-extension: HTTP/2 200 · allowed
+    {"access-control-allow-methods":"DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT","access-control-allow-credentials":"true","access-control-allow-headers":"anthropic-dangerous-direct-browser-access, anthropic-version, authorization, content-type","access-control-allow-origin":"*"}
+Anthropic filtered GET https://api.anthropic.com/v1/models
+  accept, anthropic-dangerous-direct-browser-access, anthropic-version, authorization
+  chrome-extension: HTTP/2 200 · allowed
+    {"access-control-allow-methods":"DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT","access-control-allow-credentials":"true","access-control-allow-headers":"anthropic-dangerous-direct-browser-access, anthropic-version, authorization","access-control-allow-origin":"*"}
+  moz-extension: HTTP/2 200 · allowed
+    {"access-control-allow-methods":"DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT","access-control-allow-credentials":"true","access-control-allow-headers":"anthropic-dangerous-direct-browser-access, anthropic-version, authorization","access-control-allow-origin":"*"}
+Anthropic filtered GET https://api.anthropic.com/v1/models/claude-opus-5-5
+  accept, anthropic-dangerous-direct-browser-access, anthropic-version, authorization
+  chrome-extension: HTTP/2 200 · allowed
+    {"access-control-allow-methods":"DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT","access-control-allow-credentials":"true","access-control-allow-headers":"anthropic-dangerous-direct-browser-access, anthropic-version, authorization","access-control-allow-origin":"*"}
+  moz-extension: HTTP/2 200 · allowed
+    {"access-control-allow-methods":"DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT","access-control-allow-credentials":"true","access-control-allow-headers":"anthropic-dangerous-direct-browser-access, anthropic-version, authorization","access-control-allow-origin":"*"}
+OpenAI SDK POST https://api.openai.com/v1/chat/completions
+  accept, authorization, content-type, user-agent, x-stainless-arch, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version
+  chrome-extension: HTTP/2 200 · allowed
+    {"access-control-allow-origin":"chrome-extension://eflljbehhcpmiaaligbcebpkoahmoigp","access-control-allow-headers":"authorization, content-type, user-agent, x-stainless-arch, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version","access-control-allow-methods":"GET, OPTIONS, POST"}
+  moz-extension: HTTP/2 200 · allowed
+    {"access-control-allow-origin":"moz-extension://b4fc3d29-490e-4730-87ea-d687d7599d75","access-control-allow-headers":"authorization, content-type, user-agent, x-stainless-arch, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version","access-control-allow-methods":"GET, OPTIONS, POST"}
+OpenAI SDK GET https://api.openai.com/v1/models
+  accept, authorization, user-agent, x-stainless-arch, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version
+  chrome-extension: HTTP/2 200 · allowed
+    {"access-control-allow-origin":"*","access-control-allow-headers":"authorization, user-agent, x-stainless-arch, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version","access-control-allow-methods":"DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT"}
+  moz-extension: HTTP/2 200 · allowed
+    {"access-control-allow-origin":"*","access-control-allow-headers":"authorization, user-agent, x-stainless-arch, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version","access-control-allow-methods":"DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT"}
+OpenAI filtered POST https://api.openai.com/v1/chat/completions
+  accept, authorization, content-type
+  chrome-extension: HTTP/2 200 · allowed
+    {"access-control-allow-origin":"chrome-extension://eflljbehhcpmiaaligbcebpkoahmoigp","access-control-allow-headers":"authorization, content-type","access-control-allow-methods":"GET, OPTIONS, POST"}
+  moz-extension: HTTP/2 200 · allowed
+    {"access-control-allow-origin":"moz-extension://b4fc3d29-490e-4730-87ea-d687d7599d75","access-control-allow-headers":"authorization, content-type","access-control-allow-methods":"GET, OPTIONS, POST"}
+OpenAI filtered GET https://api.openai.com/v1/models
+  accept, authorization
+  chrome-extension: HTTP/2 200 · allowed
+    {"access-control-allow-origin":"*","access-control-allow-headers":"authorization","access-control-allow-methods":"DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT"}
+  moz-extension: HTTP/2 200 · allowed
+    {"access-control-allow-origin":"*","access-control-allow-headers":"authorization","access-control-allow-methods":"DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT"}
+OpenRouter SDK POST https://openrouter.ai/api/v1/chat/completions
+  accept, authorization, content-type, user-agent, x-stainless-arch, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version
+  chrome-extension: HTTP/2 204 · allowed
+    {"access-control-allow-origin":"*","access-control-allow-headers":"Authorization,User-Agent,X-Api-Key,X-CSRF-Token,X-Requested-With,Accept,Accept-Version,Content-Length,Content-Encoding,Content-MD5,Content-Type,Date,X-Api-Version,HTTP-Referer,X-Windowai-Title,X-Openrouter-Title,X-Title,X-Openrouter-Categories,X-Openrouter-App-Visibility,X-Session-Id,X-Openrouter-Trace,X-Stainless-Lang,X-Stainless-Package-Version,X-Stainless-OS,X-Stainless-Arch,X-Stainless-Runtime,X-Stainless-Runtime-Version,X-Stainless-Retry-Count,X-Stainless-Timeout,X-Stainless-Helper-Method,Protection-Key,Idempotency-Key,Payment-Authorization,PAYMENT-SIGNATURE,traceparent,tracestate,b3","access-control-allow-methods":"GET,OPTIONS,PATCH,DELETE,POST,PUT"}
+  moz-extension: HTTP/2 204 · allowed
+    {"access-control-allow-origin":"*","access-control-allow-headers":"Authorization,User-Agent,X-Api-Key,X-CSRF-Token,X-Requested-With,Accept,Accept-Version,Content-Length,Content-Encoding,Content-MD5,Content-Type,Date,X-Api-Version,HTTP-Referer,X-Windowai-Title,X-Openrouter-Title,X-Title,X-Openrouter-Categories,X-Openrouter-App-Visibility,X-Session-Id,X-Openrouter-Trace,X-Stainless-Lang,X-Stainless-Package-Version,X-Stainless-OS,X-Stainless-Arch,X-Stainless-Runtime,X-Stainless-Runtime-Version,X-Stainless-Retry-Count,X-Stainless-Timeout,X-Stainless-Helper-Method,Protection-Key,Idempotency-Key,Payment-Authorization,PAYMENT-SIGNATURE,traceparent,tracestate,b3","access-control-allow-methods":"GET,OPTIONS,PATCH,DELETE,POST,PUT"}
+OpenRouter SDK GET https://openrouter.ai/api/v1/models
+  accept, authorization, user-agent, x-stainless-arch, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version
+  chrome-extension: HTTP/2 204 · allowed
+    {"access-control-allow-origin":"*","access-control-allow-headers":"Authorization,User-Agent,X-Api-Key,X-CSRF-Token,X-Requested-With,Accept,Accept-Version,Content-Length,Content-Encoding,Content-MD5,Content-Type,Date,X-Api-Version,HTTP-Referer,X-Windowai-Title,X-Openrouter-Title,X-Title,X-Openrouter-Categories,X-Openrouter-App-Visibility,X-Session-Id,X-Openrouter-Trace,X-Stainless-Lang,X-Stainless-Package-Version,X-Stainless-OS,X-Stainless-Arch,X-Stainless-Runtime,X-Stainless-Runtime-Version,X-Stainless-Retry-Count,X-Stainless-Timeout,X-Stainless-Helper-Method,Protection-Key,Idempotency-Key,Payment-Authorization,PAYMENT-SIGNATURE,traceparent,tracestate,b3","access-control-allow-methods":"GET,OPTIONS,PATCH,DELETE,POST,PUT"}
+  moz-extension: HTTP/2 204 · allowed
+    {"access-control-allow-origin":"*","access-control-allow-headers":"Authorization,User-Agent,X-Api-Key,X-CSRF-Token,X-Requested-With,Accept,Accept-Version,Content-Length,Content-Encoding,Content-MD5,Content-Type,Date,X-Api-Version,HTTP-Referer,X-Windowai-Title,X-Openrouter-Title,X-Title,X-Openrouter-Categories,X-Openrouter-App-Visibility,X-Session-Id,X-Openrouter-Trace,X-Stainless-Lang,X-Stainless-Package-Version,X-Stainless-OS,X-Stainless-Arch,X-Stainless-Runtime,X-Stainless-Runtime-Version,X-Stainless-Retry-Count,X-Stainless-Timeout,X-Stainless-Helper-Method,Protection-Key,Idempotency-Key,Payment-Authorization,PAYMENT-SIGNATURE,traceparent,tracestate,b3","access-control-allow-methods":"GET,OPTIONS,PATCH,DELETE,POST,PUT"}
+OpenRouter filtered POST https://openrouter.ai/api/v1/chat/completions
+  accept, authorization, content-type
+  chrome-extension: HTTP/2 204 · allowed
+    {"access-control-allow-origin":"*","access-control-allow-headers":"Authorization,User-Agent,X-Api-Key,X-CSRF-Token,X-Requested-With,Accept,Accept-Version,Content-Length,Content-Encoding,Content-MD5,Content-Type,Date,X-Api-Version,HTTP-Referer,X-Windowai-Title,X-Openrouter-Title,X-Title,X-Openrouter-Categories,X-Openrouter-App-Visibility,X-Session-Id,X-Openrouter-Trace,X-Stainless-Lang,X-Stainless-Package-Version,X-Stainless-OS,X-Stainless-Arch,X-Stainless-Runtime,X-Stainless-Runtime-Version,X-Stainless-Retry-Count,X-Stainless-Timeout,X-Stainless-Helper-Method,Protection-Key,Idempotency-Key,Payment-Authorization,PAYMENT-SIGNATURE,traceparent,tracestate,b3","access-control-allow-methods":"GET,OPTIONS,PATCH,DELETE,POST,PUT"}
+  moz-extension: HTTP/2 204 · allowed
+    {"access-control-allow-origin":"*","access-control-allow-headers":"Authorization,User-Agent,X-Api-Key,X-CSRF-Token,X-Requested-With,Accept,Accept-Version,Content-Length,Content-Encoding,Content-MD5,Content-Type,Date,X-Api-Version,HTTP-Referer,X-Windowai-Title,X-Openrouter-Title,X-Title,X-Openrouter-Categories,X-Openrouter-App-Visibility,X-Session-Id,X-Openrouter-Trace,X-Stainless-Lang,X-Stainless-Package-Version,X-Stainless-OS,X-Stainless-Arch,X-Stainless-Runtime,X-Stainless-Runtime-Version,X-Stainless-Retry-Count,X-Stainless-Timeout,X-Stainless-Helper-Method,Protection-Key,Idempotency-Key,Payment-Authorization,PAYMENT-SIGNATURE,traceparent,tracestate,b3","access-control-allow-methods":"GET,OPTIONS,PATCH,DELETE,POST,PUT"}
+OpenRouter filtered GET https://openrouter.ai/api/v1/models
+  accept, authorization
+  chrome-extension: HTTP/2 204 · allowed
+    {"access-control-allow-origin":"*","access-control-allow-headers":"Authorization,User-Agent,X-Api-Key,X-CSRF-Token,X-Requested-With,Accept,Accept-Version,Content-Length,Content-Encoding,Content-MD5,Content-Type,Date,X-Api-Version,HTTP-Referer,X-Windowai-Title,X-Openrouter-Title,X-Title,X-Openrouter-Categories,X-Openrouter-App-Visibility,X-Session-Id,X-Openrouter-Trace,X-Stainless-Lang,X-Stainless-Package-Version,X-Stainless-OS,X-Stainless-Arch,X-Stainless-Runtime,X-Stainless-Runtime-Version,X-Stainless-Retry-Count,X-Stainless-Timeout,X-Stainless-Helper-Method,Protection-Key,Idempotency-Key,Payment-Authorization,PAYMENT-SIGNATURE,traceparent,tracestate,b3","access-control-allow-methods":"GET,OPTIONS,PATCH,DELETE,POST,PUT"}
+  moz-extension: HTTP/2 204 · allowed
+    {"access-control-allow-origin":"*","access-control-allow-headers":"Authorization,User-Agent,X-Api-Key,X-CSRF-Token,X-Requested-With,Accept,Accept-Version,Content-Length,Content-Encoding,Content-MD5,Content-Type,Date,X-Api-Version,HTTP-Referer,X-Windowai-Title,X-Openrouter-Title,X-Title,X-Openrouter-Categories,X-Openrouter-App-Visibility,X-Session-Id,X-Openrouter-Trace,X-Stainless-Lang,X-Stainless-Package-Version,X-Stainless-OS,X-Stainless-Arch,X-Stainless-Runtime,X-Stainless-Runtime-Version,X-Stainless-Retry-Count,X-Stainless-Timeout,X-Stainless-Helper-Method,Protection-Key,Idempotency-Key,Payment-Authorization,PAYMENT-SIGNATURE,traceparent,tracestate,b3","access-control-allow-methods":"GET,OPTIONS,PATCH,DELETE,POST,PUT"}
+Gemini SDK POST https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
+  accept, authorization, content-type, user-agent, x-stainless-arch, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version
+  chrome-extension: HTTP/2 403 · blocked · missing: authorization, content-type, user-agent, x-stainless-arch, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version
+    {}
+  moz-extension: HTTP/2 403 · blocked · missing: authorization, content-type, user-agent, x-stainless-arch, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version
+    {}
+Gemini SDK GET https://generativelanguage.googleapis.com/v1beta/openai/models
+  accept, authorization, user-agent, x-stainless-arch, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version
+  chrome-extension: HTTP/2 403 · blocked · missing: authorization, user-agent, x-stainless-arch, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version
+    {}
+  moz-extension: HTTP/2 403 · blocked · missing: authorization, user-agent, x-stainless-arch, x-stainless-lang, x-stainless-os, x-stainless-package-version, x-stainless-retry-count, x-stainless-runtime, x-stainless-runtime-version
+    {}
+Gemini filtered POST https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
+  accept, authorization, content-type
+  chrome-extension: HTTP/2 200 · allowed
+    {"access-control-allow-origin":"chrome-extension://eflljbehhcpmiaaligbcebpkoahmoigp","access-control-allow-methods":"DELETE,GET,HEAD,OPTIONS,PATCH,POST,PUT","access-control-allow-headers":"authorization, content-type"}
+  moz-extension: HTTP/2 200 · allowed
+    {"access-control-allow-origin":"moz-extension://b4fc3d29-490e-4730-87ea-d687d7599d75","access-control-allow-methods":"DELETE,GET,HEAD,OPTIONS,PATCH,POST,PUT","access-control-allow-headers":"authorization, content-type"}
+Gemini filtered GET https://generativelanguage.googleapis.com/v1beta/openai/models
+  accept, authorization
+  chrome-extension: HTTP/2 200 · allowed
+    {"access-control-allow-origin":"chrome-extension://eflljbehhcpmiaaligbcebpkoahmoigp","access-control-allow-methods":"DELETE,GET,HEAD,OPTIONS,PATCH,POST,PUT","access-control-allow-headers":"authorization"}
+  moz-extension: HTTP/2 200 · allowed
+    {"access-control-allow-origin":"moz-extension://b4fc3d29-490e-4730-87ea-d687d7599d75","access-control-allow-methods":"DELETE,GET,HEAD,OPTIONS,PATCH,POST,PUT","access-control-allow-headers":"authorization"}

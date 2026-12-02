@@ -1,0 +1,78 @@
+
+Anthropic chrome-extension://abcdefghijklmnopabcdefghijklmnop OPTIONS
+HTTP/2 200
+access-control-allow-methods: DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT
+access-control-allow-credentials: true
+access-control-allow-headers: x-api-key, anthropic-version, content-type, anthropic-dangerous-direct-browser-access
+access-control-allow-origin: *
+Anthropic chrome-extension://abcdefghijklmnopabcdefghijklmnop POST without credentials
+HTTP/2 401
+access-control-allow-origin: *
+
+OpenAI chrome-extension://abcdefghijklmnopabcdefghijklmnop OPTIONS
+HTTP/2 200
+access-control-allow-origin: chrome-extension://abcdefghijklmnopabcdefghijklmnop
+access-control-allow-headers: authorization, content-type
+access-control-allow-methods: GET, OPTIONS, POST
+OpenAI chrome-extension://abcdefghijklmnopabcdefghijklmnop POST without credentials
+HTTP/2 401
+access-control-allow-origin: *
+
+OpenRouter chrome-extension://abcdefghijklmnopabcdefghijklmnop OPTIONS
+HTTP/2 204
+access-control-allow-origin: *
+access-control-allow-headers: Authorization,User-Agent,X-Api-Key,X-CSRF-Token,X-Requested-With,Accept,Accept-Version,Content-Length,Content-Encoding,Content-MD5,Content-Type,Date,X-Api-Version,HTTP-Referer,X-Windowai-Title,X-Openrouter-Title,X-Title,X-Openrouter-Categories,X-Openrouter-App-Visibility,X-Session-Id,X-Openrouter-Trace,X-Stainless-Lang,X-Stainless-Package-Version,X-Stainless-OS,X-Stainless-Arch,X-Stainless-Runtime,X-Stainless-Runtime-Version,X-Stainless-Retry-Count,X-Stainless-Timeout,X-Stainless-Helper-Method,Protection-Key,Idempotency-Key,Payment-Authorization,PAYMENT-SIGNATURE,traceparent,tracestate,b3
+access-control-allow-methods: GET,OPTIONS,PATCH,DELETE,POST,PUT
+OpenRouter chrome-extension://abcdefghijklmnopabcdefghijklmnop POST without credentials
+HTTP/2 401
+access-control-allow-origin: *
+
+Gemini chrome-extension://abcdefghijklmnopabcdefghijklmnop OPTIONS
+HTTP/2 200
+access-control-allow-origin: chrome-extension://abcdefghijklmnopabcdefghijklmnop
+access-control-allow-methods: DELETE,GET,HEAD,OPTIONS,PATCH,POST,PUT
+access-control-allow-headers: authorization, content-type
+Gemini chrome-extension://abcdefghijklmnopabcdefghijklmnop POST without credentials
+HTTP/2 400
+access-control-allow-origin: chrome-extension://abcdefghijklmnopabcdefghijklmnop
+
+Anthropic moz-extension://b4fc3d29-490e-4730-87ea-d687d7599d75 OPTIONS
+HTTP/2 200
+access-control-allow-methods: DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT
+access-control-allow-credentials: true
+access-control-allow-headers: x-api-key, anthropic-version, content-type, anthropic-dangerous-direct-browser-access
+access-control-allow-origin: *
+Anthropic moz-extension://b4fc3d29-490e-4730-87ea-d687d7599d75 POST without credentials
+HTTP/2 401
+access-control-allow-origin: *
+
+OpenAI moz-extension://b4fc3d29-490e-4730-87ea-d687d7599d75 OPTIONS
+HTTP/2 200
+access-control-allow-origin: moz-extension://b4fc3d29-490e-4730-87ea-d687d7599d75
+access-control-allow-headers: authorization, content-type
+access-control-allow-methods: GET, OPTIONS, POST
+OpenAI moz-extension://b4fc3d29-490e-4730-87ea-d687d7599d75 POST without credentials
+HTTP/2 401
+access-control-allow-origin: *
+
+OpenRouter moz-extension://b4fc3d29-490e-4730-87ea-d687d7599d75 OPTIONS
+HTTP/2 204
+access-control-allow-origin: *
+access-control-allow-headers: Authorization,User-Agent,X-Api-Key,X-CSRF-Token,X-Requested-With,Accept,Accept-Version,Content-Length,Content-Encoding,Content-MD5,Content-Type,Date,X-Api-Version,HTTP-Referer,X-Windowai-Title,X-Openrouter-Title,X-Title,X-Openrouter-Categories,X-Openrouter-App-Visibility,X-Session-Id,X-Openrouter-Trace,X-Stainless-Lang,X-Stainless-Package-Version,X-Stainless-OS,X-Stainless-Arch,X-Stainless-Runtime,X-Stainless-Runtime-Version,X-Stainless-Retry-Count,X-Stainless-Timeout,X-Stainless-Helper-Method,Protection-Key,Idempotency-Key,Payment-Authorization,PAYMENT-SIGNATURE,traceparent,tracestate,b3
+access-control-allow-methods: GET,OPTIONS,PATCH,DELETE,POST,PUT
+OpenRouter moz-extension://b4fc3d29-490e-4730-87ea-d687d7599d75 POST without credentials
+HTTP/2 401
+access-control-allow-origin: *
+
+Gemini moz-extension://b4fc3d29-490e-4730-87ea-d687d7599d75 OPTIONS
+HTTP/2 200
+access-control-allow-origin: moz-extension://b4fc3d29-490e-4730-87ea-d687d7599d75
+access-control-allow-methods: DELETE,GET,HEAD,OPTIONS,PATCH,POST,PUT
+access-control-allow-headers: authorization, content-type
+Gemini moz-extension://b4fc3d29-490e-4730-87ea-d687d7599d75 POST without credentials
+HTTP/2 400
+access-control-allow-origin: moz-extension://b4fc3d29-490e-4730-87ea-d687d7599d75
+
+Ollama /api/version
+curl: (7) Failed to connect to localhost port 11434 after 0 ms: Couldn't connect to server
+curl failed
