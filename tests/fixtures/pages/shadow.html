@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description" content="A synthetic page for testing page translation.">
+  <title>Shadow fixture</title>
+  <link rel="stylesheet" href="/fixture.css">
+</head>
+<body>
+<main><h1>Station dashboard</h1><section id="weather-panel"></section><section id="private-panel"></section><p>Updates arrive every hour.</p></main>
+<script>document.querySelector('#weather-panel').attachShadow({ mode: 'open' }).append('Wind and rain readings'); document.querySelector('#private-panel').attachShadow({ mode: 'closed' }).append('Private readings');</script>
+</body>
+</html>

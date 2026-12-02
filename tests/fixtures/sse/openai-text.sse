@@ -1,0 +1,12 @@
+data: {"id":"chatcmpl_fixture","object":"chat.completion.chunk","created":1,"model":"fixture-chat","choices":[{"index":0,"delta":{"role":"assistant","content":""},"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl_fixture","object":"chat.completion.chunk","created":1,"model":"fixture-chat","choices":[{"index":0,"delta":{"content":"Hola"},"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl_fixture","object":"chat.completion.chunk","created":1,"model":"fixture-chat","choices":[{"index":0,"delta":{"content":", mundo."},"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl_fixture","object":"chat.completion.chunk","created":1,"model":"fixture-chat","choices":[{"index":0,"delta":{},"finish_reason":"stop"}],"usage":null}
+
+data: {"id":"chatcmpl_fixture","object":"chat.completion.chunk","created":1,"model":"fixture-chat","choices":[],"usage":{"prompt_tokens":100,"completion_tokens":20,"total_tokens":120,"prompt_tokens_details":{"cached_tokens":5}}}
+
+data: [DONE]
+

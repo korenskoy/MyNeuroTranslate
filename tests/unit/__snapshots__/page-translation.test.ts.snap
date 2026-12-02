@@ -1,0 +1,238 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`segments article.html in document order 1`] = `
+[
+  [
+    "h1",
+    "The Fenwick Observatory",
+  ],
+  [
+    "p",
+    "On a clear night, the observatory tracks <g1>three <g2>bright stars</g2></g1> above the eastern ridge.<g3><g4>1</g4></g3>",
+  ],
+  [
+    "h2",
+    "Observation schedule",
+  ],
+  [
+    "th",
+    "Instrument",
+  ],
+  [
+    "th",
+    "When to use it",
+  ],
+  [
+    "td",
+    "East telescope",
+  ],
+  [
+    "td",
+    "After dusk",
+  ],
+  [
+    "p",
+    "<g1>Field notes from the northern station.</g1>",
+  ],
+]
+`;
+
+exports[`segments documentation.html in document order 1`] = `
+[
+  [
+    "h1",
+    "Configure the relay client",
+  ],
+  [
+    "p",
+    "Keep your <g1>access token</g1> in an environment variable. Start the client with <x1/>.",
+  ],
+  [
+    "h2",
+    "Check the connection",
+  ],
+  [
+    "p",
+    "Press <x1/> to run the command.<x2/>See the <g1>relay reference</g1> for more details.",
+  ],
+]
+`;
+
+exports[`segments forum.html in document order 1`] = `
+[
+  [
+    "h1",
+    "Ask about the community garden",
+  ],
+  [
+    "h2",
+    "First post",
+  ],
+  [
+    "p",
+    "I planted beans near the shed.",
+  ],
+  [
+    "p",
+    "Did you use a trellis?",
+  ],
+  [
+    "p",
+    "Yes, the narrow one.",
+  ],
+  [
+    "p",
+    "I will share the harvest on Friday.",
+  ],
+  [
+    "button",
+    "Reply",
+  ],
+]
+`;
+
+exports[`segments long.html in document order 1`] = `
+[
+  [
+    "p",
+    "The coastal observatory records wind speed and wave height from three stations on the headland. Each morning, the harbor team checks these readings before the first boats leave the pier. When a storm crosses the bay, the team compares the hourly observations with the forecast. Their daily report explains where the forecast was accurate and where the weather changed faster than expected. During the summer, volunteers walk the northern trail and check the signs next to the weather stations. They report broken signs, loose cables, and equipment that is difficult to reach after heavy rain. The team keeps a printed map beside the radio so that every volunteer can describe a problem clearly. The map shows the shortest route between the harbor, the headland, and the supply shed. At the end of each week, the coordinator reviews the field notes and prepares a short summary. The summary gives the dates, the conditions, and the names of the stations that need another visit. The harbor safety manual lists phone numbers for the coast guard and the local emergency service. It asks volunteers to report urgent problems by radio before they continue their walk. In winter, the team inspects the equipment only during daylight. When the path is flooded, volunteers leave a note in the shared log and check the instruments that can be reached from the road. A <g1>harbor log</g1> records each inspection and keeps the notes available to the next shift. Volunteers also check the <g2>weekly archive</g2> for earlier readings when an instrument fails. The regional office publishes a seasonal report with the same measurements. The report helps nearby communities compare their observations and decide whether they need to adjust the location of a station. All stations receive new batteries and protective covers before the autumn storms. The equipment team tests each replacement before packing it, and writes the serial number on the outside of the box. Before returning to the harbor, volunteers confirm that every station is still reporting data. They share the final readings with the coordinator, who prepares the schedule for the following week.",
+  ],
+]
+`;
+
+exports[`segments news.html in document order 1`] = `
+[
+  [
+    "h1",
+    "New ferry route opens on Tuesday",
+  ],
+  [
+    "p",
+    "Harbor desk <g1>November 28</g1>",
+  ],
+  [
+    "p",
+    "The first boat will leave at sunrise.",
+  ],
+  [
+    "p",
+    "The route makes the morning trip shorter.",
+  ],
+  [
+    "figcaption",
+    "Workers prepare the south pier.",
+  ],
+  [
+    "div",
+    "An additional boat will arrive in winter.",
+  ],
+]
+`;
+
+exports[`segments react.html in document order 1`] = `
+[
+  [
+    "h1",
+    "Route planner",
+  ],
+  [
+    "p",
+    "Choose a destination from the sidebar.",
+  ],
+  [
+    "button",
+    "Next route",
+  ],
+  [
+    "button",
+    "Load more",
+  ],
+]
+`;
+
+exports[`segments readme.html in document order 1`] = `
+[
+  [
+    "h1",
+    "Paper Kite",
+  ],
+  [
+    "p",
+    "Paper Kite packages small datasets for offline use.",
+  ],
+  [
+    "h2",
+    "Quick start",
+  ],
+  [
+    "li",
+    "Install the package.",
+  ],
+  [
+    "li",
+    "Open <x1/> and set a folder.",
+  ],
+  [
+    "div",
+    "Intro",
+  ],
+  [
+    "p",
+    "Nested note.",
+  ],
+  [
+    "div",
+    "End &amp; more.",
+  ],
+]
+`;
+
+exports[`segments shadow.html in document order 1`] = `
+[
+  [
+    "h1",
+    "Station dashboard",
+  ],
+  [
+    "p",
+    "Updates arrive every hour.",
+  ],
+]
+`;
+
+exports[`segments shop.html in document order 1`] = `
+[
+  [
+    "h1",
+    "Trail supplies",
+  ],
+  [
+    "a",
+    "Gear and accessories",
+  ],
+  [
+    "h2",
+    "Camping lantern",
+  ],
+  [
+    "p",
+    "A compact lantern with a <g1>warm light</g1>.",
+  ],
+  [
+    "button",
+    "Add to basket",
+  ],
+  [
+    "h2",
+    "Canvas bag",
+  ],
+  [
+    "p",
+    "A compact lantern with a <g1>warm light</g1>.",
+  ],
+  [
+    "label",
+    "Colour",
+  ],
+]
+`;

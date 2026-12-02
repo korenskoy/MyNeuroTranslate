@@ -1,0 +1,6 @@
+data: {"id":"chatcmpl_fixture","object":"chat.completion.chunk","created":1,"model":"fixture-chat","choices":[{"index":0,"delta":{"refusal":"I cannot translate this."},"finish_reason":null}],"usage":null}
+
+data: {"id":"chatcmpl_fixture","object":"chat.completion.chunk","created":1,"model":"fixture-chat","choices":[{"index":0,"delta":{},"finish_reason":"content_filter"}],"usage":null}
+
+data: [DONE]
+
