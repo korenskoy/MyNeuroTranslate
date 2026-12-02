@@ -1,0 +1,557 @@
+{
+  "edit": { "message": "Изменить" },
+  "delete": { "message": "Удалить" },
+  "localCodex": { "message": "Codex (локально)" },
+  "localOpenCode": { "message": "OpenCode (локально)" },
+  "localEffort": { "message": "Глубина рассуждения" },
+  "bridgeVersion": { "message": "Мост $1" },
+  "localNotFound": { "message": "Движок не найден" },
+  "localAuthorized": { "message": "Вход выполнен" },
+  "localFreeModels": {
+    "message": "Вход не выполнен · Доступны бесплатные модели"
+  },
+  "allowLocalBridge": { "message": "Разрешить подключение к мосту" },
+  "localNotAuthorized": { "message": "Требуется вход" },
+  "localInstallEngine": {
+    "message": "Установите движок и снова выполните npm run bridge:install."
+  },
+  "localCodexLogin": { "message": "Выполните codex login и проверьте снова." },
+  "localOpenCodeLogin": {
+    "message": "Выполните opencode auth login и проверьте снова."
+  },
+  "checkAgain": { "message": "Проверить снова" },
+  "checkBridge": { "message": "Проверить мост" },
+  "bridgeMissing": {
+    "message": "Мост не установлен."
+  },
+  "errorEngineMissing": {
+    "message": "Движок не найден. Установите его и снова выполните npm run bridge:install."
+  },
+  "errorEngineAuth": {
+    "message": "Войдите в локальный движок и попробуйте снова."
+  },
+  "errorEngineTool": {
+    "message": "Перевод остановлен. Движок попытался вызвать инструмент."
+  },
+  "nativePermission": {
+    "message": "Разрешите обмен сообщениями с мостом в настройках локального провайдера."
+  },
+  "interfaceLocale": { "message": "ru" },
+  "defaultEffort": { "message": "По умолчанию (low)" },
+  "extensionName": {
+    "message": "MyNeuroTranslate"
+  },
+  "extensionDescription": {
+    "message": "Перевод веб-страниц и текста."
+  },
+  "translatePage": {
+    "message": "Перевести страницу"
+  },
+  "chooseProvider": {
+    "message": "Выбрать провайдера и модель"
+  },
+  "settings": {
+    "message": "Настройки"
+  },
+  "targetLanguage": {
+    "message": "Целевой язык"
+  },
+  "sourceText": {
+    "message": "Исходный текст"
+  },
+  "loading": {
+    "message": "Загрузка…"
+  },
+  "translating": {
+    "message": "Перевожу…"
+  },
+  "translate": {
+    "message": "Перевести"
+  },
+  "textHint": {
+    "message": "Введите текст для перевода."
+  },
+  "sourceDetected": {
+    "message": "Определён язык: $1"
+  },
+  "sourceUnknown": {
+    "message": "Язык не определён"
+  },
+  "secondLanguage": {
+    "message": "Второй язык"
+  },
+  "chooseSecond": {
+    "message": "Выберите второй язык"
+  },
+  "sameLanguage": {
+    "message": "Язык оригинала совпадает с целевым. Перевод будет на языке «$1»."
+  },
+  "copy": {
+    "message": "Копировать"
+  },
+  "copied": {
+    "message": "Скопировано"
+  },
+  "swap": {
+    "message": "Поменять языки"
+  },
+  "translation": {
+    "message": "Перевод"
+  },
+  "translationFor": {
+    "message": "Перевод · $1"
+  },
+  "providers": {
+    "message": "Провайдеры"
+  },
+  "addProfile": {
+    "message": "Добавить профиль"
+  },
+  "editProfile": {
+    "message": "Изменить профиль"
+  },
+  "deleteProfile": {
+    "message": "Удалить профиль «$1»"
+  },
+  "confirmDelete": {
+    "message": "Удалить профиль «$1»?"
+  },
+  "emptyProfiles": {
+    "message": "Добавьте профиль, чтобы начать переводить."
+  },
+  "none": {
+    "message": "Не выбран"
+  },
+  "pageProfile": {
+    "message": "Профиль для страниц"
+  },
+  "popupProfile": {
+    "message": "Профиль для окна расширения"
+  },
+  "preset": {
+    "message": "Пресет"
+  },
+  "customProvider": {
+    "message": "OpenAI-совместимый"
+  },
+  "profileName": {
+    "message": "Название профиля"
+  },
+  "apiAddress": {
+    "message": "Адрес API"
+  },
+  "apiKey": {
+    "message": "Ключ API"
+  },
+  "show": {
+    "message": "Показать"
+  },
+  "hide": {
+    "message": "Скрыть"
+  },
+  "model": {
+    "message": "Модель"
+  },
+  "findModel": {
+    "message": "Поиск моделей"
+  },
+  "noModels": {
+    "message": "Нет подходящих моделей."
+  },
+  "manualModel": {
+    "message": "Ввести ID модели вручную"
+  },
+  "chooseModel": {
+    "message": "Выбрать из списка"
+  },
+  "loadModels": {
+    "message": "Загрузить модели"
+  },
+  "modelChoice": {
+    "message": "Выберите модель"
+  },
+  "effort": {
+    "message": "Effort"
+  },
+  "reasoningEffort": {
+    "message": "Reasoning effort"
+  },
+  "providerDefault": {
+    "message": "По умолчанию у провайдера"
+  },
+  "save": {
+    "message": "Сохранить"
+  },
+  "cancel": {
+    "message": "Отмена"
+  },
+  "testProfile": {
+    "message": "Проверить"
+  },
+  "testing": {
+    "message": "Проверяю…"
+  },
+  "testSuccess": {
+    "message": "Подключено · $1 мс"
+  },
+  "pricePerMillion": {
+    "message": "За 1 млн токенов (вход / выход) $1 / $2"
+  },
+  "longContextPrice": {
+    "message": "Свыше $1 входных токенов: $2"
+  },
+  "grantAccess": {
+    "message": "Разрешить доступ к адресу API"
+  },
+  "permissionDenied": {
+    "message": "Доступ не предоставлен."
+  },
+  "errorAuth": {
+    "message": "Ключ не подошёл. Проверьте его в настройках."
+  },
+  "errorRateLimit": {
+    "message": "Слишком много запросов. Повторите чуть позже."
+  },
+  "errorQuota": {
+    "message": "У провайдера закончились средства."
+  },
+  "errorServer": {
+    "message": "Провайдер прервал запрос. Повторите попытку."
+  },
+  "errorNetwork": {
+    "message": "Не удалось подключиться к провайдеру. Проверьте сеть и адрес API."
+  },
+  "errorTooLong": {
+    "message": "Текст слишком длинный. Сократите его и повторите перевод."
+  },
+  "errorRefusal": {
+    "message": "Модель отказалась переводить текст. Попробуйте другую модель."
+  },
+  "errorBadOutput": {
+    "message": "Провайдер не вернул перевод. Проверьте профиль."
+  },
+  "errorOllama": {
+    "message": "Разрешите адреса расширений в OLLAMA_ORIGINS и перезапустите Ollama."
+  },
+  "errorHttps": {
+    "message": "Используйте HTTPS для адреса API, который получает ключ."
+  },
+  "errorSave": {
+    "message": "Не удалось сохранить изменения. Повторите попытку."
+  },
+  "errorCopy": {
+    "message": "Не удалось скопировать перевод."
+  },
+  "pageTranslate": { "message": "Перевести страницу" },
+  "pageMode": { "message": "Режим отображения страницы" },
+  "pageModeBilingual": { "message": "Двуязычный" },
+  "pageModeReplace": { "message": "Замена" },
+  "pageSkipped": { "message": "Не переведено: $1" },
+  "errorTimeout": { "message": "Провайдер не ответил вовремя." },
+  "pageRestore": { "message": "Показать оригинал" },
+  "pageOriginal": { "message": "Оригинал" },
+  "pageRetry": { "message": "Повторить" },
+  "pageSameLanguage": { "message": "Страница уже на целевом языке." },
+  "pageForce": { "message": "Всё равно перевести" },
+  "pageDone": { "message": "Перевод готов" },
+  "pageNoText": { "message": "В этой области нет текста для перевода." },
+  "pageProgress": { "message": "Перевод: $1 из $2" },
+  "pageUnavailable": { "message": "Эту страницу нельзя перевести." },
+  "pageNeedsProfile": {
+    "message": "Выберите провайдера и модель для перевода страниц."
+  },
+  "usageSummary": {
+    "message": "Сегодня $1 · месяц $2"
+  },
+  "usageTokens": {
+    "message": "$1 токенов"
+  },
+  "limitDailyWarning": {
+    "message": "Дневной лимит $1 превышен. Перевести всё равно?"
+  },
+  "limitMonthlyWarning": {
+    "message": "Месячный лимит $1 превышен. Перевести всё равно?"
+  },
+  "limitConfirm": {
+    "message": "Перевести всё равно"
+  },
+  "pageRetranslate": {
+    "message": "Перевести заново"
+  },
+  "cacheSettings": {
+    "message": "Кэш"
+  },
+  "cacheEnabled": {
+    "message": "Кэшировать переводы"
+  },
+  "cacheMax": {
+    "message": "Лимит размера (МБ)"
+  },
+  "cacheEntries": {
+    "message": "Записей"
+  },
+  "cacheSize": {
+    "message": "Размер"
+  },
+  "cacheMb": {
+    "message": "$1 МБ"
+  },
+  "cacheHits": {
+    "message": "Попаданий за месяц"
+  },
+  "cacheSaved": {
+    "message": "Экономия за месяц"
+  },
+  "cacheClear": {
+    "message": "Очистить кэш"
+  },
+  "cacheClearQuestion": {
+    "message": "Удалить все переводы из кэша?"
+  },
+  "usageSettings": {
+    "message": "Расходы и лимиты"
+  },
+  "usageDaily": {
+    "message": "Дневной лимит (USD)"
+  },
+  "usageMonthly": {
+    "message": "Месячный лимит (USD)"
+  },
+  "usageUnlimited": {
+    "message": "Без лимита"
+  },
+  "usageExport": {
+    "message": "Экспорт CSV"
+  },
+  "usageEmpty": {
+    "message": "За этот месяц запросов пока нет."
+  },
+  "usageDate": {
+    "message": "Дата"
+  },
+  "usageModel": {
+    "message": "Модель"
+  },
+  "usageInput": {
+    "message": "Вход"
+  },
+  "usageOutput": {
+    "message": "Выход"
+  },
+  "usageCost": {
+    "message": "Стоимость"
+  },
+  "usageRequests": {
+    "message": "Запросов"
+  },
+  "usageSubscription": {
+    "message": "Подписка"
+  },
+  "inputPrice": { "message": "Цена входа (USD за 1 млн токенов)" },
+  "outputPrice": { "message": "Цена выхода (USD за 1 млн токенов)" },
+  "usagePaidApi": {
+    "message": "API"
+  },
+  "usageFree": {
+    "message": "Бесплатно"
+  },
+  "languagesSettings": {
+    "message": "Языки"
+  },
+  "displaySettings": {
+    "message": "Отображение"
+  },
+  "sitesSettings": {
+    "message": "Сайты"
+  },
+  "glossarySettings": {
+    "message": "Глоссарий"
+  },
+  "aboutSettings": {
+    "message": "О расширении"
+  },
+  "aboutVersion": {
+    "message": "Версия $1"
+  },
+  "aboutData": {
+    "message": "Текст и контекст страницы или текст из окна расширения уходят выбранному провайдеру. При локальном подключении мост передаёт текст движку, а движок обращается к своему провайдеру. Мост не хранит тексты."
+  },
+  "aboutLocalData": {
+    "message": "Расширение хранит ключи API, настройки, кэш переводов и расходы в этом браузере. Ключ API подтверждает доступ в запросах к провайдеру. У расширения нет своего сервера и телеметрии."
+  },
+  "knownLanguages": {
+    "message": "Языки, которые я знаю"
+  },
+  "chooseLanguage": {
+    "message": "Выберите язык"
+  },
+  "displayPreset": {
+    "message": "Оформление перевода"
+  },
+  "displayMuted": {
+    "message": "Приглушённый"
+  },
+  "displayBorder": {
+    "message": "Линия слева"
+  },
+  "displayPlain": {
+    "message": "Без оформления"
+  },
+  "displayIndicator": {
+    "message": "Показывать индикатор на странице"
+  },
+  "displayExampleSource": {
+    "message": "The first train leaves at nine."
+  },
+  "displayExampleTranslation": {
+    "message": "Первый поезд отправляется в девять."
+  },
+  "siteThis": {
+    "message": "Этот сайт"
+  },
+  "siteManual": {
+    "message": "Вручную"
+  },
+  "siteAlways": {
+    "message": "Всегда переводить"
+  },
+  "siteNever": {
+    "message": "Никогда не переводить"
+  },
+  "siteAddress": {
+    "message": "Адрес сайта"
+  },
+  "siteRule": {
+    "message": "Правило"
+  },
+  "sitePermissionGranted": {
+    "message": "Доступ разрешён"
+  },
+  "sitePermissionUnneeded": {
+    "message": "Доступ не требуется"
+  },
+  "sitePermissionRevoked": {
+    "message": "Правило отключено. Доступ к сайту отозван."
+  },
+  "sitePermissionDenied": {
+    "message": "Для правила нужен доступ к сайту. Разрешите доступ и попробуйте снова."
+  },
+  "globalPermissionDenied": {
+    "message": "Для этой настройки нужен доступ ко всем сайтам. Разрешите доступ и попробуйте снова."
+  },
+  "globalPermissionRevoked": {
+    "message": "Автоперевод для всех сайтов выключен. Доступ отозван."
+  },
+  "siteInvalidOrigin": {
+    "message": "Введите адрес сайта с HTTP или HTTPS."
+  },
+  "globalAuto": {
+    "message": "Переводить все страницы на других языках"
+  },
+  "emptySites": {
+    "message": "Правил для сайтов пока нет."
+  },
+  "add": {
+    "message": "Добавить"
+  },
+  "removeItem": {
+    "message": "Удалить $1"
+  },
+  "editItem": {
+    "message": "Изменить $1"
+  },
+  "glossaryAdd": {
+    "message": "Добавить термин"
+  },
+  "glossaryTerm": {
+    "message": "Термин"
+  },
+  "glossaryTranslation": {
+    "message": "Перевод"
+  },
+  "glossaryKeep": {
+    "message": "Не переводить"
+  },
+  "glossaryCase": {
+    "message": "Учитывать регистр"
+  },
+  "glossaryAllLanguages": {
+    "message": "Все языки"
+  },
+  "glossaryEmpty": {
+    "message": "Терминов пока нет."
+  },
+  "glossaryImport": {
+    "message": "Импорт CSV или JSON"
+  },
+  "glossaryExportCsv": {
+    "message": "Экспорт CSV"
+  },
+  "glossaryExportJson": {
+    "message": "Экспорт JSON"
+  },
+  "glossaryInvalidEntry": {
+    "message": "Введите термин и выберите целевой язык, если добавляете перевод."
+  },
+  "glossaryInvalidFile": {
+    "message": "Не удалось импортировать файл. Сверьте его формат с экспортированным файлом."
+  },
+  "glossaryImported": {
+    "message": "Импортировано терминов: $1"
+  },
+  "rowActions": {
+    "message": "Действия"
+  },
+  "yes": {
+    "message": "Да"
+  },
+  "no": {
+    "message": "Нет"
+  },
+  "welcomeSettings": {
+    "message": "Начало работы"
+  },
+  "welcomeConnection": {
+    "message": "Подключение и модель"
+  },
+  "welcomeConnectionHint": {
+    "message": "Выберите провайдера с ключом API или локальный движок. Выберите модель и проверьте подключение перед сохранением."
+  },
+  "welcomeSelectSecond": {
+    "message": "Выберите второй язык для текста, который уже написан на целевом языке."
+  },
+  "welcomeLimit": {
+    "message": "Месячный лимит"
+  },
+  "welcomeLimitHint": {
+    "message": "Месячный лимит можно оставить пустым."
+  },
+  "welcomeFirstTranslation": {
+    "message": "Первый перевод"
+  },
+  "welcomeOpenArticle": {
+    "message": "Откройте статью и нажмите на значок расширения. Затем выберите «Перевести страницу»."
+  },
+  "welcomeNext": {
+    "message": "Далее"
+  },
+  "welcomeBack": {
+    "message": "Назад"
+  },
+  "welcomeFinish": {
+    "message": "Готово"
+  },
+  "welcomeClose": {
+    "message": "Закрыть настройку"
+  },
+  "bridgeInstallHint": {
+    "message": "Выполните эту команду в папке MyNeuroTranslate."
+  },
+  "bridgeCommandCopied": {
+    "message": "Команда скопирована."
+  },
+  "bridgeCommandCopyError": {
+    "message": "Не удалось скопировать команду."
+  },
+  "siteAddressExample": { "message": "https://example.org" }
+}

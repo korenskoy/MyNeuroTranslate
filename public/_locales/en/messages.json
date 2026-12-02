@@ -1,0 +1,557 @@
+{
+  "edit": { "message": "Edit" },
+  "delete": { "message": "Delete" },
+  "localCodex": { "message": "Codex (local)" },
+  "localOpenCode": { "message": "OpenCode (local)" },
+  "localEffort": { "message": "Reasoning effort" },
+  "bridgeVersion": { "message": "Bridge $1" },
+  "localNotFound": { "message": "Not found" },
+  "localAuthorized": { "message": "Signed in" },
+  "localFreeModels": { "message": "Signed out · Free models available" },
+  "allowLocalBridge": { "message": "Allow bridge connection" },
+  "localNotAuthorized": { "message": "Sign-in needed" },
+  "localInstallEngine": {
+    "message": "Install this engine, then run npm run bridge:install again."
+  },
+  "localCodexLogin": { "message": "Run codex login, then check again." },
+  "localOpenCodeLogin": {
+    "message": "Run opencode auth login, then check again."
+  },
+  "checkAgain": { "message": "Check again" },
+  "checkBridge": { "message": "Check bridge" },
+  "bridgeMissing": {
+    "message": "The bridge is not installed."
+  },
+  "errorEngineMissing": {
+    "message": "The local engine was not found. Install it and run npm run bridge:install again."
+  },
+  "errorEngineAuth": {
+    "message": "Sign in to the local engine and try again."
+  },
+  "errorEngineTool": {
+    "message": "Translation stopped because the local engine tried to use a tool."
+  },
+  "nativePermission": {
+    "message": "Allow the native messaging permission in the local provider settings."
+  },
+  "interfaceLocale": { "message": "en" },
+  "defaultEffort": { "message": "Default (low)" },
+  "extensionName": {
+    "message": "MyNeuroTranslate"
+  },
+  "extensionDescription": {
+    "message": "Translate web pages and text."
+  },
+  "translatePage": {
+    "message": "Translate page"
+  },
+  "chooseProvider": {
+    "message": "Choose a provider and model"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "targetLanguage": {
+    "message": "Target language"
+  },
+  "sourceText": {
+    "message": "Source text"
+  },
+  "loading": {
+    "message": "Loading…"
+  },
+  "translating": {
+    "message": "Translating…"
+  },
+  "translate": {
+    "message": "Translate"
+  },
+  "textHint": {
+    "message": "Enter text to translate."
+  },
+  "sourceDetected": {
+    "message": "Detected: $1"
+  },
+  "sourceUnknown": {
+    "message": "Language unknown"
+  },
+  "secondLanguage": {
+    "message": "Second language"
+  },
+  "chooseSecond": {
+    "message": "Choose a second language"
+  },
+  "sameLanguage": {
+    "message": "The source matches the target. The translation will use $1."
+  },
+  "copy": {
+    "message": "Copy"
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "swap": {
+    "message": "Swap languages"
+  },
+  "translation": {
+    "message": "Translation"
+  },
+  "translationFor": {
+    "message": "Translation · $1"
+  },
+  "providers": {
+    "message": "Providers"
+  },
+  "addProfile": {
+    "message": "Add profile"
+  },
+  "editProfile": {
+    "message": "Edit profile"
+  },
+  "deleteProfile": {
+    "message": "Delete $1"
+  },
+  "confirmDelete": {
+    "message": "Delete the profile “$1”?"
+  },
+  "emptyProfiles": {
+    "message": "Add a profile to start translating."
+  },
+  "none": {
+    "message": "None"
+  },
+  "pageProfile": {
+    "message": "Profile for pages"
+  },
+  "popupProfile": {
+    "message": "Profile for popup"
+  },
+  "preset": {
+    "message": "Preset"
+  },
+  "customProvider": {
+    "message": "OpenAI-compatible"
+  },
+  "profileName": {
+    "message": "Profile name"
+  },
+  "apiAddress": {
+    "message": "API address"
+  },
+  "apiKey": {
+    "message": "API key"
+  },
+  "show": {
+    "message": "Show"
+  },
+  "hide": {
+    "message": "Hide"
+  },
+  "model": {
+    "message": "Model"
+  },
+  "findModel": {
+    "message": "Search models"
+  },
+  "noModels": {
+    "message": "No matching models."
+  },
+  "manualModel": {
+    "message": "Enter model ID manually"
+  },
+  "chooseModel": {
+    "message": "Choose from list"
+  },
+  "loadModels": {
+    "message": "Load models"
+  },
+  "modelChoice": {
+    "message": "Choose a model"
+  },
+  "effort": {
+    "message": "Effort"
+  },
+  "reasoningEffort": {
+    "message": "Reasoning effort"
+  },
+  "providerDefault": {
+    "message": "Provider default"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "testProfile": {
+    "message": "Test"
+  },
+  "testing": {
+    "message": "Testing…"
+  },
+  "testSuccess": {
+    "message": "Connected · $1 ms"
+  },
+  "pricePerMillion": {
+    "message": "$1 / $2 per 1M tokens (input / output)"
+  },
+  "longContextPrice": {
+    "message": "Over $1 input tokens: $2"
+  },
+  "grantAccess": {
+    "message": "Allow access to API address"
+  },
+  "permissionDenied": {
+    "message": "Access was not granted."
+  },
+  "errorAuth": {
+    "message": "The key didn’t work. Check it in settings."
+  },
+  "errorRateLimit": {
+    "message": "Too many requests. Try again shortly."
+  },
+  "errorQuota": {
+    "message": "The provider account is out of funds."
+  },
+  "errorServer": {
+    "message": "The provider interrupted the request. Try again."
+  },
+  "errorNetwork": {
+    "message": "Couldn’t reach the provider. Check your connection and API address."
+  },
+  "errorTooLong": {
+    "message": "The text is too long. Shorten it and try again."
+  },
+  "errorRefusal": {
+    "message": "The model declined to translate this text. Try another model."
+  },
+  "errorBadOutput": {
+    "message": "The provider didn’t return a translation. Check the profile."
+  },
+  "errorOllama": {
+    "message": "Allow extension origins in OLLAMA_ORIGINS, then restart Ollama."
+  },
+  "errorHttps": {
+    "message": "Use HTTPS for an API address that receives a key."
+  },
+  "errorSave": {
+    "message": "Couldn’t save the changes. Try again."
+  },
+  "errorCopy": {
+    "message": "Couldn’t copy the translation."
+  },
+  "pageTranslate": { "message": "Translate page" },
+  "pageMode": { "message": "Page display mode" },
+  "pageModeBilingual": { "message": "Bilingual" },
+  "pageModeReplace": { "message": "Replace" },
+  "pageSkipped": { "message": "Not translated: $1" },
+  "errorTimeout": { "message": "The provider did not respond in time." },
+  "pageRestore": { "message": "Show original" },
+  "pageOriginal": { "message": "Original" },
+  "pageRetry": { "message": "Retry" },
+  "pageSameLanguage": {
+    "message": "This page is already in the target language."
+  },
+  "pageForce": { "message": "Translate anyway" },
+  "pageDone": { "message": "Translation ready" },
+  "pageNoText": { "message": "No text to translate in this view." },
+  "pageProgress": { "message": "Translation: $1 of $2" },
+  "pageUnavailable": { "message": "This page cannot be translated." },
+  "pageNeedsProfile": {
+    "message": "Choose a provider and model for page translation."
+  },
+  "usageSummary": {
+    "message": "Today $1 · month $2"
+  },
+  "usageTokens": {
+    "message": "$1 tokens"
+  },
+  "limitDailyWarning": {
+    "message": "Daily limit of $1 exceeded. Translate anyway?"
+  },
+  "limitMonthlyWarning": {
+    "message": "Monthly limit of $1 exceeded. Translate anyway?"
+  },
+  "limitConfirm": {
+    "message": "Translate anyway"
+  },
+  "pageRetranslate": {
+    "message": "Translate again"
+  },
+  "cacheSettings": {
+    "message": "Cache"
+  },
+  "cacheEnabled": {
+    "message": "Cache translations"
+  },
+  "cacheMax": {
+    "message": "Size limit (MB)"
+  },
+  "cacheEntries": {
+    "message": "Entries"
+  },
+  "cacheSize": {
+    "message": "Size"
+  },
+  "cacheMb": {
+    "message": "$1 MB"
+  },
+  "cacheHits": {
+    "message": "Hits this month"
+  },
+  "cacheSaved": {
+    "message": "Estimated savings this month"
+  },
+  "cacheClear": {
+    "message": "Clear cache"
+  },
+  "cacheClearQuestion": {
+    "message": "Delete all cached translations?"
+  },
+  "usageSettings": {
+    "message": "Spending and limits"
+  },
+  "usageDaily": {
+    "message": "Daily limit (USD)"
+  },
+  "usageMonthly": {
+    "message": "Monthly limit (USD)"
+  },
+  "usageUnlimited": {
+    "message": "No limit"
+  },
+  "usageExport": {
+    "message": "Export CSV"
+  },
+  "usageEmpty": {
+    "message": "No requests this month."
+  },
+  "usageDate": {
+    "message": "Date"
+  },
+  "usageModel": {
+    "message": "Model"
+  },
+  "usageInput": {
+    "message": "Input"
+  },
+  "usageOutput": {
+    "message": "Output"
+  },
+  "usageCost": {
+    "message": "Cost"
+  },
+  "usageRequests": {
+    "message": "Requests"
+  },
+  "usageSubscription": {
+    "message": "Subscription"
+  },
+  "inputPrice": { "message": "Input price (USD per 1M tokens)" },
+  "outputPrice": { "message": "Output price (USD per 1M tokens)" },
+  "usagePaidApi": {
+    "message": "API"
+  },
+  "usageFree": {
+    "message": "Free"
+  },
+  "languagesSettings": {
+    "message": "Languages"
+  },
+  "displaySettings": {
+    "message": "Display"
+  },
+  "sitesSettings": {
+    "message": "Sites"
+  },
+  "glossarySettings": {
+    "message": "Glossary"
+  },
+  "aboutSettings": {
+    "message": "About"
+  },
+  "aboutVersion": {
+    "message": "Version $1"
+  },
+  "aboutData": {
+    "message": "Page text and context, or text from the popup, go to the provider you choose. With a local engine, the bridge passes the text to the engine, which contacts its provider. The bridge does not store text."
+  },
+  "aboutLocalData": {
+    "message": "The extension stores API keys, settings, cached translations, and spending records in this browser. Requests to an API use the key for authentication. The extension has no server or telemetry."
+  },
+  "knownLanguages": {
+    "message": "Languages I know"
+  },
+  "chooseLanguage": {
+    "message": "Choose a language"
+  },
+  "displayPreset": {
+    "message": "Translation style"
+  },
+  "displayMuted": {
+    "message": "Muted"
+  },
+  "displayBorder": {
+    "message": "Line on the left"
+  },
+  "displayPlain": {
+    "message": "No styling"
+  },
+  "displayIndicator": {
+    "message": "Show the page indicator"
+  },
+  "displayExampleSource": {
+    "message": "The first train leaves at nine."
+  },
+  "displayExampleTranslation": {
+    "message": "Первый поезд отправляется в девять."
+  },
+  "siteThis": {
+    "message": "This site"
+  },
+  "siteManual": {
+    "message": "Manual"
+  },
+  "siteAlways": {
+    "message": "Always translate"
+  },
+  "siteNever": {
+    "message": "Never translate"
+  },
+  "siteAddress": {
+    "message": "Site address"
+  },
+  "siteRule": {
+    "message": "Rule"
+  },
+  "sitePermissionGranted": {
+    "message": "Access granted"
+  },
+  "sitePermissionUnneeded": {
+    "message": "Access not required"
+  },
+  "sitePermissionRevoked": {
+    "message": "Rule disabled. Site access was revoked."
+  },
+  "sitePermissionDenied": {
+    "message": "The rule needs access to this site. Allow access and try again."
+  },
+  "globalPermissionDenied": {
+    "message": "This setting needs access to all sites. Allow access and try again."
+  },
+  "globalPermissionRevoked": {
+    "message": "Automatic translation for all sites is off. Access was revoked."
+  },
+  "siteInvalidOrigin": {
+    "message": "Enter an HTTP or HTTPS site address."
+  },
+  "globalAuto": {
+    "message": "Translate all pages in other languages"
+  },
+  "emptySites": {
+    "message": "No site rules yet."
+  },
+  "add": {
+    "message": "Add"
+  },
+  "removeItem": {
+    "message": "Remove $1"
+  },
+  "editItem": {
+    "message": "Edit $1"
+  },
+  "glossaryAdd": {
+    "message": "Add term"
+  },
+  "glossaryTerm": {
+    "message": "Term"
+  },
+  "glossaryTranslation": {
+    "message": "Translation"
+  },
+  "glossaryKeep": {
+    "message": "Do not translate"
+  },
+  "glossaryCase": {
+    "message": "Match case"
+  },
+  "glossaryAllLanguages": {
+    "message": "All languages"
+  },
+  "glossaryEmpty": {
+    "message": "No terms yet."
+  },
+  "glossaryImport": {
+    "message": "Import CSV or JSON"
+  },
+  "glossaryExportCsv": {
+    "message": "Export CSV"
+  },
+  "glossaryExportJson": {
+    "message": "Export JSON"
+  },
+  "glossaryInvalidEntry": {
+    "message": "Enter a term and choose a target language if you add a translation."
+  },
+  "glossaryInvalidFile": {
+    "message": "Could not import the file. Check the format against an export."
+  },
+  "glossaryImported": {
+    "message": "Terms imported: $1"
+  },
+  "rowActions": {
+    "message": "Actions"
+  },
+  "yes": {
+    "message": "Yes"
+  },
+  "no": {
+    "message": "No"
+  },
+  "welcomeSettings": {
+    "message": "Get started"
+  },
+  "welcomeConnection": {
+    "message": "Connection and model"
+  },
+  "welcomeConnectionHint": {
+    "message": "Choose an API provider or a local engine. Select a model and check the connection before saving."
+  },
+  "welcomeSelectSecond": {
+    "message": "Choose a second language to translate text already in your target language."
+  },
+  "welcomeLimit": {
+    "message": "Monthly limit"
+  },
+  "welcomeLimitHint": {
+    "message": "You can leave the monthly limit blank."
+  },
+  "welcomeFirstTranslation": {
+    "message": "First translation"
+  },
+  "welcomeOpenArticle": {
+    "message": "Open an article and click the extension icon. Then choose Translate page."
+  },
+  "welcomeNext": {
+    "message": "Next"
+  },
+  "welcomeBack": {
+    "message": "Back"
+  },
+  "welcomeFinish": {
+    "message": "Finish"
+  },
+  "welcomeClose": {
+    "message": "Close setup"
+  },
+  "bridgeInstallHint": {
+    "message": "Run this command in the MyNeuroTranslate folder."
+  },
+  "bridgeCommandCopied": {
+    "message": "Command copied."
+  },
+  "bridgeCommandCopyError": {
+    "message": "Could not copy the command."
+  },
+  "siteAddressExample": { "message": "https://example.org" }
+}

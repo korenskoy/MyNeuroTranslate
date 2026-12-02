@@ -1,0 +1,14 @@
+mnt-t[data-mnt-style] {
+  display: block;
+  margin-block-start: 0.25em;
+}
+
+mnt-t[data-mnt-style='muted'] {
+  opacity: 0.75;
+}
+
+mnt-t[data-mnt-style='border'] {
+  border-inline-start: 2px solid
+    color-mix(in srgb, currentColor 30%, transparent);
+  padding-inline-start: 0.6em;
+}
