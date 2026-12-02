@@ -59,6 +59,9 @@
   "sourceText": {
     "message": "Исходный текст"
   },
+  "clear": {
+    "message": "Очистить"
+  },
   "loading": {
     "message": "Загрузка…"
   },
@@ -243,6 +246,7 @@
     "message": "Не удалось скопировать перевод."
   },
   "pageTranslate": { "message": "Перевести страницу" },
+  "pageSection": { "message": "Перевод страницы" },
   "pageMode": { "message": "Режим отображения страницы" },
   "pageModeBilingual": { "message": "Двуязычный" },
   "pageModeReplace": { "message": "Замена" },

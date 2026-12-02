@@ -57,6 +57,9 @@
   "sourceText": {
     "message": "Source text"
   },
+  "clear": {
+    "message": "Clear"
+  },
   "loading": {
     "message": "Loading…"
   },
@@ -241,6 +244,7 @@
     "message": "Couldn’t copy the translation."
   },
   "pageTranslate": { "message": "Translate page" },
+  "pageSection": { "message": "Page translation" },
   "pageMode": { "message": "Page display mode" },
   "pageModeBilingual": { "message": "Bilingual" },
   "pageModeReplace": { "message": "Replace" },

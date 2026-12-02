@@ -99,6 +99,15 @@ test('creates a profile, streams translation, aborts on close and shows an auth 
     ).toBeVisible();
     await screenshots(popup, 'popup-result');
 
+    await popup.getByLabel(message('sourceText')).fill('');
+    await expect(liveResult).toHaveCount(0);
+
+    await popup.getByLabel(message('sourceText')).fill('Clear this text');
+    await popup
+      .getByRole('button', { name: message('clear'), exact: true })
+      .click();
+    await expect(popup.getByLabel(message('sourceText'))).toHaveValue('');
+
     await worker.evaluate(() => {
       const abort = AbortController.prototype.abort;
       Reflect.set(globalThis, 'phase1Aborts', 0);

@@ -120,7 +120,8 @@
 </script>
 
 {#if controls}
-  <div class="page">
+  <div class="page" aria-labelledby="page-label">
+    <h2 id="page-label">{t('pageSection')}</h2>
     <div class="page-actions">
       <button
         class="secondary"
@@ -199,9 +200,16 @@
   .page {
     display: grid;
     justify-items: start;
-    gap: 4px;
-    margin-block-start: 12px;
-    padding-block-start: 12px;
-    border-block-start: 1px solid var(--border);
+    gap: 8px;
+    margin-block-end: 12px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-muted);
+  }
+  h2 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
   }
 </style>

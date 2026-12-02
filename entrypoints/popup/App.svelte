@@ -240,9 +240,25 @@
     error = '';
     saveDraft();
   }
+
+  function clear() {
+    text = '';
+    source = '';
+    result = '';
+    resultLang = '';
+    error = '';
+    bridgeMissing = false;
+    copied = false;
+    confirmation = undefined;
+    finish();
+    saveDraft();
+  }
 </script>
 
 <main>
+  {#if settings}
+    <PageControls configured={pageReady} {openOptions} {settings} />
+  {/if}
   {#if !settings}
     <p role="status">{error || t('loading')}</p>
   {:else if !ready}
@@ -316,8 +332,11 @@
             text = event.currentTarget.value;
             confirmation = undefined;
             source = '';
+            result = '';
+            resultLang = '';
             copied = false;
             error = '';
+            bridgeMissing = false;
             saveDraft();
           }}
         ></textarea>
@@ -341,7 +360,17 @@
           </select>
         {/if}
       {/if}
-      <button type="submit" disabled={!canTranslate}>{t('translate')}</button>
+      <div class="form-actions">
+        <button type="submit" disabled={!canTranslate}>{t('translate')}</button>
+        <button
+          class="secondary"
+          type="button"
+          disabled={!text && !result && !error}
+          onclick={clear}
+        >
+          {t('clear')}
+        </button>
+      </div>
     </form>
 
     {#if busy || result || error}
@@ -417,7 +446,6 @@
     />
   {/if}
   {#if settings}
-    <PageControls configured={pageReady} {openOptions} {settings} />
     <footer class="caption" class:warning={overLimit} aria-live="polite">
       {t('usageSummary', [spendText(summary.today), spendText(summary.month)])}
     </footer>
@@ -462,8 +490,10 @@
     align-items: center;
     gap: 8px;
   }
-  form > button {
-    justify-self: start;
+  .form-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
   .output {
     margin-top: 16px;
