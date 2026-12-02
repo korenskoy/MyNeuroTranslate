@@ -1,0 +1,6 @@
+{
+  "extends": "./.wxt/tsconfig.json",
+  "compilerOptions": { "strict": true },
+  "include": [".wxt/wxt.d.ts", "wxt-env.d.ts", "**/*.ts", "**/*.svelte"],
+  "exclude": ["node_modules", ".output", ".spikes-tmp", ".wxt"]
+}

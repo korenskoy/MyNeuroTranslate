@@ -1,0 +1,58 @@
+{
+  "name": "myneurotranslate",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Translate web pages and text.",
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "dev:firefox": "wxt -b firefox",
+    "build": "wxt build",
+    "build:firefox": "wxt build -b firefox",
+    "zip": "wxt zip --mode store",
+    "zip:firefox": "wxt zip -b firefox --mode store",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build && npm run build:firefox && web-ext lint --source-dir .output/firefox-mv3",
+    "postinstall": "wxt prepare",
+    "bridge:install": "node bridge/install.ts install",
+    "bridge:uninstall": "node bridge/install.ts uninstall",
+    "bridge:smoke": "node --disable-warning=ExperimentalWarning bridge/smoke.ts",
+    "lint": "eslint .",
+    "typecheck": "wxt prepare && svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10",
+    "@playwright/test": "1.57.0",
+    "@types/chrome": "^0.3.8",
+    "@types/node": "^24",
+    "@wxt-dev/module-svelte": "^2.0.4",
+    "eslint": "^10",
+    "eslint-config-prettier": "^10",
+    "eslint-plugin-svelte": "^3",
+    "fake-indexeddb": "^6.2.8",
+    "globals": "^17",
+    "happy-dom": "^21.0.4",
+    "prettier": "^3",
+    "prettier-plugin-svelte": "^3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "svelte": "^5.53.7",
+    "svelte-check": "^4.4.4",
+    "tslib": "^2.8.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8",
+    "vite": "^8.1.5",
+    "vitest": "^4",
+    "web-ext": "^10.5.0",
+    "wxt": "^0.21.3"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "idb": "^8.0.4",
+    "openai": "^7.65.0"
+  }
+}

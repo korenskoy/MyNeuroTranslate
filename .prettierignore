@@ -1,0 +1,10 @@
+node_modules/
+.output/
+.wxt/
+test-results/
+playwright-report/
+coverage/
+web-ext-artifacts/
+.spikes-tmp/
+bridge/codex-protocol/
+.DS_Store
