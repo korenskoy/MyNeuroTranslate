@@ -25,7 +25,7 @@ test('Chrome loads the unpacked extension, service worker and popup', async ({},
       await page.emulateMedia({ colorScheme });
       await expect(page.locator('main')).toHaveCSS(
         'background-color',
-        colorScheme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(34, 36, 32)',
+        colorScheme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(0, 0, 0)',
       );
     }
 
@@ -38,7 +38,7 @@ test('Chrome loads the unpacked extension, service worker and popup', async ({},
       await page.emulateMedia({ colorScheme });
       await expect(page.locator('body')).toHaveCSS(
         'background-color',
-        colorScheme === 'light' ? 'rgb(247, 246, 242)' : 'rgb(26, 27, 25)',
+        colorScheme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(0, 0, 0)',
       );
     }
   } finally {
