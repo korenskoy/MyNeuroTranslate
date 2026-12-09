@@ -12,9 +12,10 @@
   import { apiUrl, presets } from '../../lib/providers/presets';
   import type { ModelInfo } from '../../lib/providers/types';
   import {
+    assignProfile,
     settingsItem,
-    updateSettings,
     withSettingsLock,
+    type ProfileAssignment,
   } from '../../lib/settings';
   import { secretsItem } from '../../lib/settings/secrets';
   import {
@@ -486,16 +487,9 @@
     }
   }
 
-  async function chooseProfile(
-    field: 'pageProfileId' | 'popupProfileId',
-    id: string,
-  ) {
+  async function chooseProfile(field: ProfileAssignment, id: string) {
     try {
-      settings = await updateSettings((current) => ({
-        ...current,
-        [field]:
-          id && current.profiles.some((item) => item.id === id) ? id : '',
-      }));
+      settings = await assignProfile(field, id);
     } catch {
       error = t('errorSave');
     }

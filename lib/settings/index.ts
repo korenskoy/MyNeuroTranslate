@@ -45,6 +45,15 @@ export function updateSettings(update: (current: Settings) => Settings) {
   });
 }
 
+export type ProfileAssignment = 'pageProfileId' | 'popupProfileId';
+
+export function assignProfile(field: ProfileAssignment, id: string) {
+  return updateSettings((current) => ({
+    ...current,
+    [field]: current.profiles.some((profile) => profile.id === id) ? id : '',
+  }));
+}
+
 export async function withSettingsLock<T>(
   operation: () => Promise<T>,
 ): Promise<T> {

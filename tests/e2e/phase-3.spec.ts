@@ -1,7 +1,8 @@
 import { expect, type BrowserContext, type Page } from '@playwright/test';
 import { rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { launch } from './fixtures';
+import type { Settings } from '../../lib/settings/types';
+import { extensionOrigin, launch } from './fixtures';
 import {
   configure,
   installBridge,
@@ -30,6 +31,101 @@ async function shot(page: Page, name: string, locator?: string) {
   }
   await page.emulateMedia({ colorScheme: 'light' });
 }
+
+test('switches page and text profiles independently from the popup', async ({
+  fixtureOrigin,
+}, info) => {
+  const context = await launch(
+    info.outputPath('profile'),
+    '.output/chrome-mv3-e2e',
+  );
+  try {
+    const worker = await configure(context);
+    const failing = { ...mock, id: 'auth', name: 'Auth', model: 'mock-auth' };
+    const name = 'Очень длинное название профиля '.repeat(5).trim();
+    await worker.evaluate(
+      async ({ failing, name }) => {
+        const { settings } = (await chrome.storage.local.get('settings')) as {
+          settings: Settings;
+        };
+        await chrome.storage.local.set({
+          settings: {
+            ...settings,
+            pageProfileId: '',
+            profiles: [{ ...settings.profiles[0], name }, failing],
+          },
+        });
+      },
+      { failing, name },
+    );
+    const site = await openPage(context, fixtureOrigin + '/article');
+    const popup = await openPopup(context);
+    await popup.setViewportSize({ width: 380, height: 600 });
+    const forPage = /^(Profile for pages|Профиль для страниц)$/;
+    const forText = /^(Profile for text|Профиль для текста)$/;
+    const pageProfile = popup.getByRole('combobox', { name: forPage });
+    const textProfile = popup.getByRole('combobox', { name: forText });
+    await expect(pageProfile).toHaveValue('');
+    await expect(textProfile).toHaveValue(mock.id);
+    await expect(
+      popup.getByRole('button', { name: text.translate }),
+    ).toBeDisabled();
+    await pageProfile.selectOption(mock.id);
+    await textProfile.selectOption(failing.id);
+    await expect(pageProfile).toHaveAttribute('title', name);
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await popup.emulateMedia({ colorScheme });
+      expect(
+        await popup.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(380);
+    }
+    await translate(popup);
+    await expect(site.locator('mnt-indicator').getByRole('status')).toHaveText(
+      text.done,
+    );
+
+    const source = popup.locator('#source-text');
+    const input = 'The fox jumps over the lazy dog.';
+    const translateText = popup.getByRole('button', {
+      name: /^(Translate|Перевести)$/,
+    });
+    await source.fill(input);
+    await translateText.click();
+    await expect(popup.getByRole('alert')).toHaveText(/key|ключ/i);
+    await textProfile.selectOption(mock.id);
+    await expect(source).toHaveValue(input);
+    await expect(popup.getByRole('alert')).toHaveCount(0);
+    await translateText.click();
+    await expect(popup.locator('.result')).toHaveText(
+      'ehT xof spmuj revo eht yzal god.',
+    );
+    await expect(pageProfile).toHaveValue(mock.id);
+
+    await pageProfile.selectOption(failing.id);
+    await expect(site.locator('mnt-t').first()).toBeVisible();
+    await popup
+      .getByRole('button', { name: /^(Translate again|Перевести заново)$/ })
+      .click();
+    await expect(
+      site.locator('mnt-indicator').getByRole('alert'),
+    ).toBeVisible();
+    await expect(popup.locator('.result')).toHaveText(
+      'ehT xof spmuj revo eht yzal god.',
+    );
+
+    await popup.reload();
+    await expect(pageProfile).toHaveValue(failing.id);
+    await expect(textProfile).toHaveValue(mock.id);
+    const options = await context.newPage();
+    await options.goto(extensionOrigin + '/options.html#providers');
+    await expect(options.getByLabel(forPage)).toHaveValue(failing.id);
+    await expect(options.getByLabel(forText)).toHaveValue(mock.id);
+    await options.getByLabel(forPage).selectOption(mock.id);
+    await expect(pageProfile).toHaveValue(mock.id);
+  } finally {
+    await context.close();
+  }
+});
 
 for (const name of pages) {
   test(`translates and restores the ${name} fixture`, async ({

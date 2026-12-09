@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, type Snippet } from 'svelte';
   import { browser } from 'wxt/browser';
   import { setSiteRule } from '../../lib/auto/controls';
   import type { SiteChoice } from '../../lib/auto/policy';
@@ -16,10 +16,17 @@
 
   let {
     configured,
+    profilePicker,
+    profileSaving,
     openOptions,
     settings,
-  }: { configured: boolean; openOptions: () => void; settings: Settings } =
-    $props();
+  }: {
+    configured: boolean;
+    profilePicker?: Snippet<[boolean]>;
+    profileSaving: boolean;
+    openOptions: () => void;
+    settings: Settings;
+  } = $props();
   let tabId: number | undefined;
   let controls = $state<PageControls>();
   let busy = $state(false);
@@ -41,6 +48,7 @@
     ),
   );
   const active = $derived(!!controls && controls.state.status !== 'original');
+  const canStart = $derived(!profileSaving && (!profilePicker || configured));
   const mode = $derived(controls?.state.mode ?? controls?.mode);
 
   onMount(() => {
@@ -113,6 +121,7 @@
     trigger?: HTMLElement,
   ) {
     if (tabId === undefined || !controls?.available) return;
+    if ((!active || force) && !canStart) return;
     if ((!active || force) && !configured) {
       openOptions();
       return;
@@ -135,7 +144,7 @@
 </script>
 
 <section class="page" aria-labelledby="page-label">
-  <div class="page-heading">
+  <div class="page-heading" class:with-profile={profilePicker}>
     <div class="page-identity">
       <span class="site-icon">
         <svg
@@ -159,17 +168,20 @@
           </p>{/if}
       </div>
     </div>
+    {@render profilePicker?.(busy || translating || Boolean(controls?.warning))}
     {#if translating}
-      <span class="activity" role="status">{t('translating')}</span>
+      <span class="activity page-status" role="status">{t('translating')}</span>
     {:else if status === 'done'}
-      <span class="active">{t('pageActive')}</span>
+      <span class="active page-status">{t('pageActive')}</span>
     {/if}
   </div>
   {#if controls}
     <div class="page-actions">
       <button
         class:secondary={active}
-        disabled={busy || !controls.available}
+        disabled={busy ||
+          !controls.available ||
+          ((!active || status === 'error') && !canStart)}
         onclick={(event) =>
           void toggle(status === 'error', false, event.currentTarget)}
       >
@@ -197,7 +209,7 @@
       {#if controls.available && active && !translating}
         <button
           class="text-button"
-          disabled={busy}
+          disabled={busy || (status !== 'error' && !canStart)}
           onclick={(event) =>
             void toggle(status !== 'error', false, event.currentTarget)}
         >
@@ -263,7 +275,7 @@
     {/if}
     {#if !controls.available}
       <p class="caption">{t('pageUnavailable')}</p>
-    {:else if !configured && !active}
+    {:else if !configured && !active && !profilePicker}
       <p class="caption">{t('pageNeedsProfile')}</p>
     {:else if status === 'error'}
       <div class="notice error">
@@ -287,7 +299,6 @@
 </section>
 
 <style>
-  .page-heading,
   .page-actions,
   .page-preferences {
     display: flex;
@@ -296,7 +307,17 @@
     gap: 8px;
   }
   .page-heading {
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+  .page-heading.with-profile {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 46%);
+  }
+  .with-profile .page-status {
+    grid-column: 1 / -1;
+    justify-self: start;
   }
   .page-identity {
     display: flex;

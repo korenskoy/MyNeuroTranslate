@@ -11,7 +11,12 @@
   } from '../../lib/i18n';
   import { openTextPort } from '../../lib/messaging/protocol';
   import { presets } from '../../lib/providers/presets';
-  import { settingsItem, updateSettings } from '../../lib/settings';
+  import {
+    assignProfile,
+    settingsItem,
+    updateSettings,
+    type ProfileAssignment,
+  } from '../../lib/settings';
   import { draftItem } from '../../lib/settings/draft';
   import type { Settings } from '../../lib/settings/types';
   import { maxTextLength } from '../../lib/translate/prompt';
@@ -39,6 +44,8 @@
   let textRun = 0;
   let invoker = $state<HTMLElement>();
   let error = $state('');
+  let profileError = $state<ProfileAssignment>();
+  const savingProfiles = $state({ pageProfileId: 0, popupProfileId: 0 });
   let bridgeMissing = $state(false);
   let disconnect: (() => void) | undefined;
   let ledger = $state({ rows: {}, cache: {} });
@@ -53,16 +60,16 @@
     settings && exceededLimit(settings.limits, summary),
   );
 
-  const profile = $derived(
-    settings?.profiles.find(({ id }) => id === settings?.popupProfileId),
+  const profiles = $derived(
+    settings?.profiles.filter(
+      ({ model, preset }) => model && presets[preset],
+    ) ?? [],
   );
-  const ready = $derived(Boolean(profile?.model && presets[profile.preset]));
-  const pageReady = $derived(
-    Boolean(
-      settings?.profiles.some(
-        ({ id, model }) => id === settings?.pageProfileId && model,
-      ),
-    ),
+  const profile = $derived(
+    profiles.find(({ id }) => id === settings?.popupProfileId),
+  );
+  const pageProfile = $derived(
+    profiles.find(({ id }) => id === settings?.pageProfileId),
   );
   const target = $derived(settings?.targetLang ?? '');
   const matches = $derived(sameLanguage(source, target));
@@ -75,7 +82,12 @@
   );
   const choices = $derived(languages(target, second, source, resultLang));
   const canTranslate = $derived(
-    Boolean(text.trim() && !busy && (!matches || second)),
+    Boolean(
+      text.trim() &&
+      !busy &&
+      !savingProfiles.popupProfileId &&
+      (!matches || second),
+    ),
   );
 
   onMount(() => {
@@ -149,6 +161,27 @@
     );
   }
 
+  async function chooseProfile(
+    field: ProfileAssignment,
+    select: HTMLSelectElement,
+  ) {
+    profileError = undefined;
+    savingProfiles[field]++;
+    try {
+      settings = await assignProfile(field, select.value);
+      if (field === 'popupProfileId') {
+        confirmation = undefined;
+        if (failed) error = '';
+        failed = bridgeMissing = false;
+      }
+    } catch {
+      if (savingProfiles[field] === 1) select.value = settings?.[field] ?? '';
+      profileError = field;
+    } finally {
+      savingProfiles[field]--;
+    }
+  }
+
   function openOptions() {
     void browser.runtime.openOptionsPage().catch(() => {
       error = t('errorNetwork');
@@ -163,7 +196,7 @@
   }
 
   async function translate(trigger?: HTMLElement) {
-    if (!canTranslate || !ready) return;
+    if (!canTranslate || !profile) return;
     invoker = trigger;
     const run = ++textRun;
     busy = true;
@@ -289,6 +322,34 @@
   }
 </script>
 
+{#snippet profilePicker(field: ProfileAssignment, disabled: boolean)}
+  {@const selected = field === 'pageProfileId' ? pageProfile : profile}
+  {@const label = field === 'pageProfileId' ? 'pageProfile' : 'popupProfile'}
+  <div class="picker">
+    <label class="caption" for={field}>{t(label)}</label>
+    <select
+      id={field}
+      name={field}
+      value={selected?.id ?? ''}
+      title={selected?.name}
+      {disabled}
+      onchange={(event) => void chooseProfile(field, event.currentTarget)}
+    >
+      <option value="" disabled>{t('none')}</option>
+      {#each profiles as item (item.id)}
+        <option value={item.id}>{item.name}</option>
+      {/each}
+    </select>
+    {#if profileError === field}<p class="caption error" role="alert">
+        {t('errorSave')}
+      </p>{/if}
+  </div>
+{/snippet}
+
+{#snippet pagePicker(disabled: boolean)}
+  {@render profilePicker('pageProfileId', disabled)}
+{/snippet}
+
 <main>
   <header>
     <div class="mark" aria-hidden="true">
@@ -334,7 +395,13 @@
     </button>
   </header>
   {#if settings}
-    <PageControls configured={pageReady} {openOptions} {settings} />
+    <PageControls
+      configured={Boolean(pageProfile)}
+      profileSaving={savingProfiles.pageProfileId > 0}
+      profilePicker={profiles.length ? pagePicker : undefined}
+      {openOptions}
+      {settings}
+    />
   {/if}
   {#if !settings}
     <p role="status">{error || t('loading')}</p>
@@ -346,12 +413,16 @@
         void translate(event.submitter ?? undefined);
       }}
     >
-      <div class="toolbar">
+      <div class="toolbar" class:with-profile={profiles.length > 0}>
         <h2 id="text-title">{t('textSection')}</h2>
-        <div class="target">
-          <label class="visually-hidden" for="target"
-            >{t('targetLanguage')}</label
+        <div class="picker">
+          <label
+            class="caption"
+            class:visually-hidden={!profiles.length}
+            for="target"
           >
+            {t('targetLanguage')}
+          </label>
           <select
             id="target"
             value={target}
@@ -364,6 +435,10 @@
               >{/each}
           </select>
         </div>
+        {#if profiles.length}{@render profilePicker(
+            'popupProfileId',
+            busy,
+          )}{/if}
       </div>
       <div class="source">
         <label class="visually-hidden" for="source-text"
@@ -428,7 +503,7 @@
         <button
           class="secondary"
           type="submit"
-          disabled={!canTranslate || !ready}>{t('translate')}</button
+          disabled={!canTranslate || !profile}>{t('translate')}</button
         >
         {#if busy}
           <button class="text-button" type="button" onclick={cancelText}
@@ -443,7 +518,7 @@
           >
         {/if}
       </div>
-      {#if !ready}
+      {#if !profile && !profiles.length}
         <div class="notice">
           <p>{t('noProvider')}</p>
           <button class="text-button" type="button" onclick={openOptions}
@@ -669,14 +744,28 @@
     align-items: center;
     gap: 8px;
   }
+  .toolbar.with-profile {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    row-gap: 4px;
+  }
+  .with-profile h2 {
+    grid-column: 1 / -1;
+  }
+  .picker {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
   select,
   textarea {
     width: 100%;
   }
-  #target {
+  .picker select {
     min-height: 32px;
     padding-block: 4px;
     font-size: 0.8125rem;
+    text-overflow: ellipsis;
   }
   .source {
     min-width: 0;
