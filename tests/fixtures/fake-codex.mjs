@@ -69,9 +69,15 @@ for await (const line of lines) {
       }
       if (scenario === 'hold') break;
       if (scenario.startsWith('<context>') && scenario.includes('<segments>')) {
-        for (const [segment] of scenario.matchAll(/<s id="\d+">[\s\S]*?<\/s>/g)) {
-          event('item/agentMessage/delta', { delta: segment.replace('>', '>ES: ').slice(0, 17) });
-          event('item/agentMessage/delta', { delta: segment.replace('>', '>ES: ').slice(17) });
+        for (const [segment] of scenario.matchAll(
+          /<s id="\d+">[\s\S]*?<\/s>/g,
+        )) {
+          const translated = segment.replace(
+            /^(<s\b[^>]*>(?:<\/?g\d+>|<x\d+\/>|<x\d+>[^<>]*<\/x\d+>)*)/,
+            '$1ES: ',
+          );
+          event('item/agentMessage/delta', { delta: translated.slice(0, 17) });
+          event('item/agentMessage/delta', { delta: translated.slice(17) });
         }
       } else {
         event('item/agentMessage/delta', {

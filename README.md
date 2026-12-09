@@ -51,3 +51,9 @@
 | `docs/`        | Дизайн, решения, ручные проверки и материалы для магазинов       |
 
 [Спецификация](SPEC.md) · [План](PLAN.md) · [Документация](docs/) · [Политика конфиденциальности](docs/privacy-policy.md)
+
+## Лицензия
+
+MyNeuroTranslate распространяется по [лицензии MIT](LICENSE).
+Шрифты Geist распространяются по [SIL Open Font License 1.1](public/licenses/Geist-OFL.txt).
+Сгенерированные типы протокола Codex 0.172.0 сопровождаются [лицензией Apache 2.0](bridge/codex-protocol/LICENSE) и [уведомлением об авторстве](bridge/codex-protocol/NOTICE).

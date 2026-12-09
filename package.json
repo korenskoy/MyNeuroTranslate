@@ -1,7 +1,8 @@
 {
   "name": "myneurotranslate",
-  "version": "0.1.0",
+  "version": "0.1.3",
   "private": true,
+  "license": "MIT",
   "description": "Translate web pages and text.",
   "type": "module",
   "scripts": {

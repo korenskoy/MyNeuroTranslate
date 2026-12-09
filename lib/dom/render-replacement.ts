@@ -13,62 +13,23 @@ export function replacement(
   source: Serialized,
   parts: Part[],
 ): TextEdit[] {
-  const groups = new Map<Element | undefined, TextEdit[][]>();
-  const edits: TextEdit[] = [];
-  let previous: TextEdit[] | undefined;
-  let parent: Element | undefined;
-  for (const { node, wrappers, start = 0, end } of pieces) {
-    if (!(node instanceof Text)) {
-      previous = undefined;
-      continue;
-    }
-    const group = wrappers.at(-1);
-    if (!previous || group !== parent) {
-      previous = [];
-      const runs = groups.get(group) ?? [];
-      runs.push(previous);
-      groups.set(group, runs);
-    }
-    parent = group;
-    const edit = { node, start, end: end ?? node.length, value: '' };
-    previous.push(edit);
-    edits.push(edit);
-  }
-
-  const parents: Element[] = [];
-  const runs: { group: Element | undefined; text: string }[] = [
-    { group: undefined, text: source.leading },
-  ];
+  const runs = [''];
   for (const part of parts) {
-    const last = runs.at(-1)!;
-    if (part.kind === 'text') last.text += part.text;
-    else {
-      if (part.kind === 'open') parents.push(source.groups[part.id - 1]!);
-      if (part.kind === 'close') parents.pop();
-      runs.push({ group: parents.at(-1), text: '' });
-    }
+    if (part.kind === 'text') runs[runs.length - 1] += part.text;
+    else runs.push('');
   }
-  runs.at(-1)!.text += source.trailing;
-
-  const indexed = new Map<Element | undefined, number>();
-  let prefix = '';
-  let last: TextEdit | undefined;
-  for (const { group, text } of runs) {
-    if (!text) continue;
-    const slots = groups.get(group);
-    if (!slots) {
-      prefix += text;
-      continue;
-    }
-    const index = indexed.get(group) ?? 0;
-    const edit = slots[Math.min(index, slots.length - 1)]![0]!;
-    edit.value += prefix + text;
-    prefix = '';
-    indexed.set(group, index + 1);
-    last = edit;
-  }
-  if (prefix && edits.length) (last ?? edits[0]!).value += prefix;
-  return edits;
+  // Match text by the gap between markers, including empty gaps.
+  const first = source.slots[0]!;
+  const last = source.slots.at(-1)!;
+  runs[first] = source.leading + runs[first];
+  runs[last] += source.trailing;
+  return pieces.flatMap(({ node, start = 0, end }, index) => {
+    if (!(node instanceof Text)) return [];
+    const slot = source.slots[index]!;
+    const value = runs[slot] ?? '';
+    runs[slot] = '';
+    return [{ node, start, end: end ?? node.length, value }];
+  });
 }
 
 export function trackTextWrites() {

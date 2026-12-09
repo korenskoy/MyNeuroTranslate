@@ -41,6 +41,7 @@ export type PageState = {
   mode?: DisplayMode;
   total?: number;
   translated?: number;
+  error?: ErrorCode;
 };
 export type PageControls = {
   available: boolean;
@@ -156,7 +157,9 @@ export function isPageRequest(value: unknown): value is PageRequest {
         displayModes.some((mode) => mode === state.mode)) &&
       (state.translated === undefined ||
         Number.isSafeInteger(state.translated)) &&
-      (state.total === undefined || Number.isSafeInteger(state.total))
+      (state.total === undefined || Number.isSafeInteger(state.total)) &&
+      (state.error === undefined ||
+        errorCodes.some((code) => code === state.error))
     );
   }
   return (

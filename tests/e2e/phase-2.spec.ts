@@ -79,7 +79,7 @@ for (const installed of [true, false]) {
       const context = await launch(profile, '.output/chrome-mv3-local-e2e');
       try {
         const popup = await context.newPage();
-        await popup.setViewportSize({ width: 380, height: 560 });
+        await popup.setViewportSize({ width: 440, height: 560 });
         await popup.goto(extensionOrigin + '/popup.html');
         const message = await messagesFor(popup);
         const options = await context.newPage();
@@ -119,7 +119,10 @@ for (const installed of [true, false]) {
             .getByLabel(message('sourceText'))
             .fill('Hello, my friend.');
           await popup.getByLabel(message('sourceText')).press('Control+Enter');
-          await expect(popup.getByRole('alert')).toContainText(
+          await expect(popup.getByRole('alert')).toHaveText(
+            message('bridgeMissing'),
+          );
+          await expect(popup.getByRole('code')).toHaveText(
             'npm run bridge:install',
           );
           if (process.env.UPDATE_PHASE6_SCREENSHOTS === '1')
@@ -149,9 +152,7 @@ for (const installed of [true, false]) {
         await popup.getByLabel(message('targetLanguage')).selectOption('es');
         await popup.getByLabel(message('sourceText')).fill('Hello, my friend.');
         await popup.getByLabel(message('sourceText')).press('Control+Enter');
-        await expect(popup.locator('.result[aria-live=polite]')).toHaveText(
-          'Hola, amigo.',
-        );
+        await expect(popup.locator('.result')).toHaveText('Hola, amigo.');
         await expect(
           popup.getByRole('button', { name: message('copy'), exact: true }),
         ).toBeVisible();

@@ -32,7 +32,12 @@
   let result = $state('');
   let resultLang = $state('');
   let busy = $state(false);
+  let received = $state(false);
+  let translated = $state(false);
+  let failed = $state(false);
   let copied = $state(false);
+  let textRun = 0;
+  let invoker = $state<HTMLElement>();
   let error = $state('');
   let bridgeMissing = $state(false);
   let disconnect: (() => void) | undefined;
@@ -104,6 +109,7 @@
       mounted = false;
       stopWatching();
       stopUsage();
+      textRun++;
       disconnect?.();
     };
   });
@@ -150,17 +156,25 @@
   }
 
   function finish() {
+    textRun++;
     busy = false;
     disconnect?.();
     disconnect = undefined;
   }
 
-  async function translate() {
+  async function translate(trigger?: HTMLElement) {
     if (!canTranslate || !ready) return;
+    invoker = trigger;
+    const run = ++textRun;
     busy = true;
+    received = false;
+    translated = false;
+    failed = false;
     error = '';
     const input = text;
-    source = await detectLanguage(input);
+    const detected = await detectLanguage(input);
+    if (run !== textRun) return;
+    source = detected;
     if (matches && !second) {
       busy = false;
       return;
@@ -169,19 +183,21 @@
   }
 
   function startText(input: string, language: string, confirmed = false) {
+    const run = ++textRun;
     confirmation = undefined;
     busy = true;
     error = '';
     bridgeMissing = false;
     copied = false;
-    let first = true;
+    received = false;
     try {
       disconnect = openTextPort(
         { type: 'translate', text: input, target: language, confirmed },
         (message) => {
+          if (run !== textRun) return;
           if (message.type === 'delta') {
-            if (first) {
-              first = false;
+            if (!received) {
+              received = true;
               result = '';
               resultLang = language;
             }
@@ -192,30 +208,36 @@
           if (message.type === 'error') {
             error = failureText(message);
             bridgeMissing = message.code === 'bridge_missing';
-          }
+            failed = Boolean(error);
+          } else if (message.type === 'done') translated = true;
           if (message.type === 'limit')
             confirmation = { warning: message.warning, input, language };
           finish();
         },
         () => {
+          if (run !== textRun) return;
           error = t('errorServer');
+          failed = true;
           finish();
         },
       );
     } catch {
       error = t('errorServer');
+      failed = true;
       finish();
     }
   }
 
-  function shortcut(event: KeyboardEvent) {
+  function shortcut(
+    event: KeyboardEvent & { currentTarget: HTMLTextAreaElement },
+  ) {
     if (
       event.key === 'Enter' &&
       (event.ctrlKey || event.metaKey) &&
       !event.isComposing
     ) {
       event.preventDefault();
-      void translate();
+      void translate(event.currentTarget);
     }
   }
 
@@ -241,11 +263,23 @@
     saveDraft();
   }
 
+  function cancelText() {
+    if (received) {
+      result = '';
+      resultLang = '';
+      saveDraft();
+    }
+    finish();
+    document.getElementById('source-text')?.focus();
+  }
+
   function clear() {
     text = '';
     source = '';
     result = '';
     resultLang = '';
+    translated = false;
+    failed = false;
     error = '';
     bridgeMissing = false;
     copied = false;
@@ -256,75 +290,93 @@
 </script>
 
 <main>
+  <header>
+    <div class="mark" aria-hidden="true">
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path
+          d="M4 5h10M9 3v2m3 0c-.5 4-3 7-7 9m2-6c1 2 3 4 5 5m2 7 3.5-8 3.5 8m-6-2h5"
+        />
+      </svg>
+    </div>
+    <h1>{t('extensionName')}</h1>
+    <button
+      class="text-button icon settings"
+      type="button"
+      aria-label={t('settings')}
+      title={t('settings')}
+      onclick={openOptions}
+    >
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        aria-hidden="true"
+      >
+        <path d="M4 7h16M4 17h16" /><circle
+          cx="9"
+          cy="7"
+          r="2.5"
+          fill="var(--surface)"
+        /><circle cx="15" cy="17" r="2.5" fill="var(--surface)" />
+      </svg>
+    </button>
+  </header>
   {#if settings}
     <PageControls configured={pageReady} {openOptions} {settings} />
   {/if}
   {#if !settings}
     <p role="status">{error || t('loading')}</p>
-  {:else if !ready}
-    <button type="button" onclick={openOptions}>{t('chooseProvider')}</button>
   {:else}
     <form
+      aria-labelledby="text-title"
       onsubmit={(event) => {
         event.preventDefault();
-        void translate();
+        void translate(event.submitter ?? undefined);
       }}
     >
       <div class="toolbar">
-        <label for="target">{t('targetLanguage')}</label>
-        <select
-          id="target"
-          value={target}
-          disabled={busy}
-          onchange={(event) =>
-            setLanguage('targetLang', event.currentTarget.value)}
-        >
-          {#each choices as { code, name } (code)}<option value={code}
-              >{name}</option
-            >{/each}
-        </select>
-        <button
-          class="secondary icon"
-          type="button"
-          aria-label={t('settings')}
-          onclick={openOptions}
-        >
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            aria-hidden="true"
+        <h2 id="text-title">{t('textSection')}</h2>
+        <div class="target">
+          <label class="visually-hidden" for="target"
+            >{t('targetLanguage')}</label
           >
-            <path d="M4 7h16M4 17h16" /><circle
-              cx="9"
-              cy="7"
-              r="2.5"
-              fill="var(--surface)"
-            /><circle cx="15" cy="17" r="2.5" fill="var(--surface)" />
-          </svg>
-        </button>
-      </div>
-
-      <div class="source">
-        <div class="row">
-          <label for="source-text">{t('sourceText')}</label>
-          {#if text.trim()}<span class="caption" id="detected"
-              >{source
-                ? t('sourceDetected', languageName(source))
-                : t('sourceUnknown')}</span
-            >{/if}
+          <select
+            id="target"
+            value={target}
+            disabled={busy}
+            onchange={(event) =>
+              setLanguage('targetLang', event.currentTarget.value)}
+          >
+            {#each choices as { code, name } (code)}<option value={code}
+                >{name}</option
+              >{/each}
+          </select>
         </div>
+      </div>
+      <div class="source">
+        <label class="visually-hidden" for="source-text"
+          >{t('sourceText')}</label
+        >
         <textarea
           id="source-text"
-          rows="5"
+          rows="2"
           maxlength={maxTextLength}
           placeholder={t('textHint')}
           lang={source || undefined}
           dir="auto"
-          aria-describedby={text.trim() ? 'detected' : undefined}
+          aria-describedby="detected"
           readonly={busy}
           value={text}
           onkeydown={shortcut}
@@ -335,11 +387,23 @@
             result = '';
             resultLang = '';
             copied = false;
+            translated = false;
+            failed = false;
             error = '';
             bridgeMissing = false;
             saveDraft();
           }}
         ></textarea>
+        <div class="source-meta caption">
+          <span id="detected"
+            >{text.trim()
+              ? source
+                ? t('sourceDetected', languageName(source))
+                : t('sourceUnknown')
+              : t('sourceAutomatic')}</span
+          >
+          <span class="char-count" aria-hidden="true">{text.length}</span>
+        </div>
       </div>
 
       {#if matches}
@@ -361,81 +425,136 @@
         {/if}
       {/if}
       <div class="form-actions">
-        <button type="submit" disabled={!canTranslate}>{t('translate')}</button>
         <button
           class="secondary"
-          type="button"
-          disabled={!text && !result && !error}
-          onclick={clear}
+          type="submit"
+          disabled={!canTranslate || !ready}>{t('translate')}</button
         >
-          {t('clear')}
-        </button>
+        {#if busy}
+          <button class="text-button" type="button" onclick={cancelText}
+            >{t('cancel')}</button
+          >
+        {:else}
+          <button
+            class="text-button"
+            type="button"
+            disabled={!text && !result && !error}
+            onclick={clear}>{t('clear')}</button
+          >
+        {/if}
       </div>
-    </form>
-
-    {#if busy || result || error}
-      <section class="output" aria-labelledby="result-label">
-        <div class="row">
-          <h2 id="result-label">
-            {resultLang
-              ? t('translationFor', languageName(resultLang))
-              : t('translation')}
-          </h2>
-          {#if result && !busy}
-            <div class="actions">
-              <button class="text-button" type="button" onclick={copy}
-                >{copied ? t('copied') : t('copy')}</button
+      {#if !ready}
+        <div class="notice">
+          <p>{t('noProvider')}</p>
+          <button class="text-button" type="button" onclick={openOptions}
+            >{t('chooseProvider')}</button
+          >
+        </div>
+      {/if}
+      {#if error}
+        <div class="notice error">
+          <p role="alert">{error}</p>
+          {#if failed && !busy}
+            {#if bridgeMissing}
+              <BridgeInstall />
+              <button class="text-button" type="button" onclick={openOptions}
+                >{t('settings')}</button
               >
-              {#if source && resultLang}
-                <button
-                  class="text-button icon"
-                  type="button"
-                  aria-label={t('swap')}
-                  onclick={swap}
-                >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.5"
-                    aria-hidden="true"
-                  >
-                    <path d="M3 8h17m-5-5 5 5-5 5M21 16H4m5-5-5 5 5 5" />
-                  </svg>
-                </button>
-              {/if}
-            </div>
+            {/if}
+            <button
+              class="text-button"
+              type="button"
+              onclick={(event) => void translate(event.currentTarget)}
+              >{t('pageRetry')}</button
+            >
           {/if}
         </div>
-        {#if busy}
-          <p id="progress-label" role="status" class="caption">
-            {t('translating')}
-          </p>
-          <progress aria-labelledby="progress-label"></progress>
-        {/if}
-        <p
-          class="result"
-          aria-live="polite"
-          lang={resultLang || undefined}
-          dir="auto"
-        >
-          {result}
-        </p>
-        {#if error}
-          <div class="error" role="alert">
-            <p>{error}</p>
-            {#if bridgeMissing && error === t('bridgeMissing')}<BridgeInstall
-              />{/if}
+      {/if}
+    </form>
+
+    <section class="output" aria-labelledby="result-label">
+      <div class="row">
+        <h2 id="result-label">
+          {t('translation')}
+          {#if resultLang && (!busy || received)}
+            <span class="result-language"
+              ><span aria-hidden="true">/</span>
+              {languageName(resultLang)}</span
+            >
+          {/if}
+        </h2>
+        {#if result && !busy}
+          <div class="actions">
+            <button
+              class="text-button icon"
+              type="button"
+              aria-label={t(copied ? 'copied' : 'copy')}
+              title={t(copied ? 'copied' : 'copy')}
+              onclick={copy}
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d={copied ? 'm5 12 4 4L19 6' : 'M8 8h12v13H8zM16 5V3H4v13h1'}
+                />
+              </svg>
+            </button>
+            {#if source && resultLang}
+              <button
+                class="text-button icon"
+                type="button"
+                aria-label={t('swap')}
+                title={t('swap')}
+                onclick={swap}
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  aria-hidden="true"
+                >
+                  <path d="M3 8h17m-5-5 5 5-5 5M21 16H4m5-5-5 5 5 5" />
+                </svg>
+              </button>
+            {/if}
           </div>
         {/if}
-      </section>
-    {/if}
+      </div>
+      {#if busy}
+        <div class="activity">
+          <span id="progress-label"
+            >{t(received ? 'translating' : 'preparingText')}</span
+          >
+          <progress class="visually-hidden" aria-labelledby="progress-label"
+          ></progress>
+        </div>
+      {/if}
+      {#if result && (!busy || received)}
+        <p class="result" lang={resultLang || undefined} dir="auto">{result}</p>
+      {:else if !busy}
+        <p class="caption">{t('emptyTranslation')}</p>
+      {/if}
+      <span class="visually-hidden" role="status">
+        {copied ? t('copied') : translated ? t('pageDone') : ''}
+      </span>
+    </section>
   {/if}
   {#if confirmation}
     <LimitConfirmation
       warning={confirmation.warning}
+      {invoker}
       confirm={() => {
         if (confirmation)
           startText(confirmation.input, confirmation.language, true);
@@ -446,31 +565,107 @@
     />
   {/if}
   {#if settings}
-    <footer class="caption" class:warning={overLimit} aria-live="polite">
-      {t('usageSummary', [spendText(summary.today), spendText(summary.month)])}
+    <footer class="caption" class:warning={overLimit}>
+      <a
+        aria-label={t('popupUsage')}
+        href="./options.html#usage"
+        target="_blank"
+        rel="noopener"
+      >
+        <span class="usage-link">{t('usageSettings')}</span>
+        <span class="usage-total"
+          >{t('usageSummary', [
+            spendText(summary.today),
+            spendText(summary.month),
+          ])}</span
+        >
+      </a>
+      {#if profile?.model}<span class="model" title={profile.model}
+          >{profile.model}</span
+        >{/if}
     </footer>
   {/if}
 </main>
 
 <style>
+  :global(body) {
+    /* The toolbar popup sizes itself from this document. */
+    inline-size: 440px;
+    max-inline-size: 100%;
+  }
   main {
-    box-sizing: border-box;
-    width: 380px;
-    padding: 16px;
+    padding: 0 16px;
     background: var(--surface);
   }
+  header,
+  footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-inline: -16px;
+    padding: 8px 16px;
+  }
+  header {
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 8px;
+    min-height: 36px;
+  }
+  header h1 {
+    font-size: 0.9375rem;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+  }
+  .mark {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--action);
+    color: var(--action-text);
+  }
+  .settings {
+    margin-inline-start: auto;
+  }
+  footer {
+    justify-content: space-between;
+    align-items: baseline;
+    margin-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: 0.6875rem;
+  }
+  footer a {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    text-decoration: none;
+  }
+  .usage-link {
+    text-decoration: underline;
+  }
+  .usage-total {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  footer.warning .usage-total {
+    color: var(--warning);
+  }
+  .model {
+    min-width: 0;
+    max-width: 42%;
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
   form,
-  .source,
   .output {
     display: grid;
     gap: 8px;
-  }
-  form {
-    gap: 12px;
+    min-width: 0;
   }
   .toolbar {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 42%);
     align-items: center;
     gap: 8px;
   }
@@ -478,53 +673,113 @@
   textarea {
     width: 100%;
   }
+  #target {
+    min-height: 32px;
+    padding-block: 4px;
+    font-size: 0.8125rem;
+  }
+  .source {
+    min-width: 0;
+    border: 1px solid var(--control);
+    border-radius: 6px;
+  }
+  .source:focus-within {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
   textarea {
-    min-height: 96px;
+    display: block;
+    min-height: 68px;
     max-height: 240px;
     resize: vertical;
+    border: 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+  textarea:focus {
+    outline: none;
+  }
+  textarea::placeholder {
+    color: var(--text-muted);
+  }
+  .source-meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 8px;
+    background: var(--surface-muted);
+    border-top: 1px solid var(--border);
+    border-radius: 0 0 5px 5px;
+    font-size: 0.6875rem;
+  }
+  .char-count {
+    font-family: var(--font-mono);
   }
   .row,
-  .actions {
+  .actions,
+  .form-actions {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
   }
   .form-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    justify-content: start;
+  }
+  .form-actions .text-button {
+    color: var(--text-muted);
+  }
+  .notice {
+    padding: 8px;
+    border-radius: 6px;
+    background: var(--surface-muted);
   }
   .output {
-    margin-top: 16px;
-    padding-top: 12px;
-    border-top: 1px solid var(--border);
+    align-content: start;
+    justify-items: start;
+    margin-top: 8px;
+    padding: 8px 12px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface-muted);
+  }
+  .output .row {
+    justify-self: stretch;
+    min-height: 28px;
   }
   h2 {
     margin: 0;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: 0.875rem;
+    font-weight: 650;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+  }
+  .output h2 {
+    font-size: 0.8125rem;
+  }
+  .result-language {
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .result-language span {
+    margin-inline: 4px;
+    color: var(--text-muted);
   }
   .result {
-    max-height: 196px;
-    overflow: auto;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+    font-size: 1rem;
+    line-height: 1.6;
+    letter-spacing: -0.011em;
   }
-  progress {
-    appearance: none;
-    width: 100%;
-    height: 2px;
-    border: 0;
-    background: var(--accent);
-  }
-  progress::-webkit-progress-bar {
-    background: var(--accent);
+  .actions .icon {
+    min-width: 32px;
   }
   .icon {
     display: inline-grid;
     place-items: center;
     padding-inline: 8px;
-    min-height: 32px;
+    color: var(--text-muted);
   }
 </style>

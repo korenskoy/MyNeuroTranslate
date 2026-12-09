@@ -4,6 +4,7 @@ import {
   type Page,
   type Worker,
 } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { chromeId, extensionOrigin, launch } from './fixtures';
 import {
@@ -18,6 +19,9 @@ import {
 import type en from '../../public/_locales/en/messages.json';
 
 const build = '.output/chrome-mv3-e2e';
+const { version } = JSON.parse(
+  readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
+) as { version: string };
 const optionsUrl = extensionOrigin + '/options.html';
 const priced = { ...mock, price: { inputPer1M: 40, outputPer1M: 100 } };
 
@@ -285,7 +289,7 @@ test('global mode respects a never rule, known language, and monthly limit', asy
     await popup
       .getByRole('button', { name: text.translate, exact: true })
       .click();
-    await expect(popup.getByRole('alert')).toHaveText(
+    await expect(popup.getByRole('dialog')).toContainText(
       /Monthly limit|Месячный лимит/,
     );
   } finally {
@@ -344,11 +348,18 @@ test('install opens setup and the first translation includes a term added in set
     await saveProfile.click();
     await next.click();
 
+    await options.getByRole('radio', { name: t('pageModeReplace') }).check();
     await shot(options, 'welcome-3-display');
     await next.click();
-    await expect(options.getByLabel(t('usageMonthly'))).toHaveValue('');
-    await shot(options, 'welcome-4-limit');
+    await options.getByLabel(t('siteAddress')).fill(fixtureOrigin);
+    await options.getByLabel(t('siteRule')).selectOption('never');
+    await options.getByRole('button', { name: t('add'), exact: true }).click();
+    await expect(options.locator('.settings-list')).toContainText(
+      fixtureOrigin,
+    );
+    await shot(options, 'welcome-4-sites');
     await next.click();
+    await expect(options.getByLabel(t('usageMonthly'))).toHaveValue('');
     await shot(options, 'welcome-5-article');
     await options.getByRole('button', { name: t('welcomeFinish') }).click();
     await expect(options).toHaveURL(optionsUrl + '#providers');
@@ -356,7 +367,10 @@ test('install opens setup and the first translation includes a term added in set
 
     await options.goto(optionsUrl + '#display');
     await options.getByLabel(t('displayPreset')).selectOption('muted');
-    await expect(options.locator('.preview .muted')).toBeVisible();
+    await expect(
+      options.getByRole('radio', { name: t('pageModeReplace') }),
+    ).toBeChecked();
+    await expect(options.locator('.preview')).toBeVisible();
     await options.getByRole('switch', { name: t('displayIndicator') }).click();
     await expect(
       options.getByRole('switch', { name: t('displayIndicator') }),
@@ -374,11 +388,22 @@ test('install opens setup and the first translation includes a term added in set
     await expect(options.getByRole('rowheader')).toHaveText('Fenwick');
     await shot(options, 'options-glossary');
     await options.goto(optionsUrl + '#about');
-    await expect(options.getByText(/Version 0.1.0|Версия 0.1.0/)).toBeVisible();
+    const versionLabel = await options.evaluate(
+      (value) => chrome.i18n.getMessage('aboutVersion', value),
+      version,
+    );
+    await expect(
+      options.getByText(versionLabel, { exact: true }),
+    ).toBeVisible();
     await shot(options, 'options-about');
 
     const site = await openPage(context, fixtureOrigin + '/article');
     const popup = await openPopup(context);
+    await expect(
+      popup.getByRole('radio', { name: t('pageModeReplace') }),
+    ).toBeChecked();
+    await expect(popup.getByLabel(t('siteThis'))).toHaveValue('never');
+    await popup.getByRole('radio', { name: t('pageModeBilingual') }).check();
     await translate(popup);
     await expect(site.locator('mnt-t').first()).toBeVisible();
     const worker = context.serviceWorkers()[0]!;

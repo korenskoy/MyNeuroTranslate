@@ -75,6 +75,7 @@
   "sourceDetected": {
     "message": "Detected: $1"
   },
+  "sourceAutomatic": { "message": "Language detected automatically" },
   "sourceUnknown": {
     "message": "Language unknown"
   },
@@ -557,5 +558,20 @@
   "bridgeCommandCopyError": {
     "message": "Could not copy the command."
   },
-  "siteAddressExample": { "message": "https://example.org" }
+  "siteAddressExample": { "message": "https://example.org" },
+  "textSection": { "message": "Text translation" },
+  "preparingText": { "message": "Waiting for the provider…" },
+  "emptyTranslation": { "message": "Your translation will appear here." },
+  "limitReached": { "message": "Spending limit reached" },
+  "pageActive": { "message": "Active" },
+  "pageFailed": { "message": "Page translation was interrupted." },
+  "hideIndicator": { "message": "Hide indicator" },
+  "welcomeStart": { "message": "Start" },
+  "welcomeSiteRule": { "message": "Site rule" },
+  "welcomeReady": { "message": "Ready" },
+  "cloudConnection": { "message": "Cloud API" },
+  "localConnection": { "message": "Local bridge" },
+  "noProvider": { "message": "No provider selected." },
+  "grantSiteAccess": { "message": "Restore site access" },
+  "popupUsage": { "message": "Open spending history" }
 }

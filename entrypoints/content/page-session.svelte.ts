@@ -22,7 +22,7 @@ import {
   type Segment,
 } from '../../lib/dom/segmenter';
 import {
-  parseTranslation,
+  parsePageTranslation,
   serialize,
   type Serialized,
 } from '../../lib/dom/serialize';
@@ -155,7 +155,14 @@ export function createPageSession(settings: Start) {
   function getState(): PageState {
     return status === 'original' || autoPending
       ? { status: 'original' }
-      : { status, target, mode, total, translated: done };
+      : {
+          status,
+          target,
+          mode,
+          total,
+          translated: done,
+          ...(failure && { error: failure.code }),
+        };
   }
 
   function post(message: PageRequest) {
@@ -227,11 +234,7 @@ export function createPageSession(settings: Start) {
     let translation: HTMLElement | undefined;
     for (const { segment, source, entry } of chunks) {
       const result = entry.result;
-      const parts = parseTranslation(
-        result?.dst ?? source.src,
-        result?.plain ? 0 : source.groups.length,
-        result?.plain ? 0 : source.atoms.length,
-      );
+      const parts = parsePageTranslation(source.src, result?.dst ?? source.src);
       if (!parts) continue;
       if (replace) {
         if (!result) continue;

@@ -1,6 +1,8 @@
 h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
   font-weight: 600;
 }
 

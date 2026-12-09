@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { chromium, expect, test, type Page } from '@playwright/test';
 import { resolve } from 'node:path';
 import { extensionOrigin, launch, messagesFor } from './fixtures';
 
@@ -16,6 +16,47 @@ async function screenshots(page: Page, name: string) {
   }
 }
 
+test('opens the toolbar popup at 440 px without horizontal scrolling', async ({
+  browserName,
+}, info) => {
+  const context = await chromium.launchPersistentContext(
+    info.outputPath('profile'),
+    {
+      channel: browserName,
+      viewport: null,
+      ignoreDefaultArgs: ['--disable-extensions'],
+      args: ['--load-extension=' + resolve('.output/chrome-mv3')],
+    },
+  );
+  try {
+    const worker =
+      context.serviceWorkers()[0] ??
+      (await context.waitForEvent('serviceworker'));
+    const options = await context.newPage();
+    await options.goto(extensionOrigin + '/options.html');
+    await options.bringToFront();
+    await worker.evaluate(() => chrome.action.openPopup());
+    await expect
+      .poll(() =>
+        options.evaluate(() => {
+          const popup = chrome.extension.getViews({ type: 'popup' })[0];
+          if (!popup) return null;
+          const main = popup.document.querySelector('main');
+          if (!main) return null;
+          const root = popup.document.documentElement;
+          return {
+            content: main.getBoundingClientRect().width,
+            fits:
+              root.clientWidth >= 440 && root.scrollWidth === root.clientWidth,
+          };
+        }),
+      )
+      .toEqual({ content: 440, fits: true });
+  } finally {
+    await context.close();
+  }
+});
+
 // eslint-disable-next-line no-empty-pattern
 test('creates a profile, streams translation, aborts on close and shows an auth error', async ({}, testInfo) => {
   const context = await launch(
@@ -27,13 +68,20 @@ test('creates a profile, streams translation, aborts on close and shows an auth 
       context.serviceWorkers()[0] ??
       (await context.waitForEvent('serviceworker'));
     const popup = await context.newPage();
-    await popup.setViewportSize({ width: 380, height: 560 });
+    await popup.setViewportSize({ width: 440, height: 560 });
     await popup.goto(extensionOrigin + '/popup.html');
     const message = await messagesFor(popup);
     const chooseProvider = popup.getByRole('button', {
       name: message('chooseProvider'),
     });
     await expect(chooseProvider).toBeVisible();
+    await expect(
+      popup.getByRole('button', {
+        name: message('pageTranslate'),
+        exact: true,
+      }),
+    ).toBeDisabled();
+    await expect(popup.getByText(message('pageUnavailable'))).toBeVisible();
     await screenshots(popup, 'popup-no-provider');
     const optionsUrl = extensionOrigin + '/options.html';
     await chooseProvider.click();
@@ -88,10 +136,11 @@ test('creates a profile, streams translation, aborts on close and shows an auth 
     await popup.getByLabel(message('sourceText')).fill(input);
     await expect(popup.locator('#detected')).toHaveText(/English|английск/i);
     await popup.getByLabel(message('sourceText')).press('Control+Enter');
-    const liveResult = popup.locator('.result[aria-live=polite]');
+    const liveResult = popup.locator('.result');
     await expect(popup.getByRole('progressbar')).toBeVisible();
     await screenshots(popup, 'popup-translating');
     await expect(liveResult).toContainText(translation.slice(0, 10));
+    await expect(liveResult).not.toHaveAttribute('aria-live', /.+/);
     await expect(popup.getByRole('progressbar')).toBeVisible();
     await expect(liveResult).toHaveText(translation);
     await expect(
@@ -137,11 +186,11 @@ test('creates a profile, streams translation, aborts on close and shows an auth 
 
     const reopened = await context.newPage();
     await reopened.goto(extensionOrigin + '/popup.html');
-    await reopened.setViewportSize({ width: 380, height: 560 });
+    await reopened.setViewportSize({ width: 440, height: 560 });
     await expect(reopened.getByLabel(message('sourceText'))).toHaveValue(
       longInput,
     );
-    const restoredResult = reopened.locator('.result[aria-live=polite]');
+    const restoredResult = reopened.locator('.result');
     await expect(restoredResult).toContainText(longTranslation.slice(0, 10));
     const partial = (await restoredResult.textContent()) ?? '';
     expect(longTranslation.startsWith(partial)).toBe(true);
@@ -162,7 +211,43 @@ test('creates a profile, streams translation, aborts on close and shows an auth 
       .getByRole('button', { name: message('translate'), exact: true })
       .click();
     await expect(reopened.getByRole('alert')).toHaveText(message('errorAuth'));
+    await expect(reopened.getByLabel(message('sourceText'))).toHaveValue(input);
+    await expect(
+      reopened.getByRole('button', { name: message('pageRetry'), exact: true }),
+    ).toBeEnabled();
     await screenshots(reopened, 'popup-error');
+
+    for (const [colorScheme, background] of [
+      ['light', 'rgb(255, 255, 255)'],
+      ['dark', 'rgb(0, 0, 0)'],
+    ] as const) {
+      await reopened.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      await expect(reopened.locator('main')).toHaveCSS(
+        'background-color',
+        background,
+      );
+      expect(
+        await reopened.evaluate(() => document.documentElement.scrollWidth),
+      ).toBe(440);
+    }
+
+    const remove = options
+      .getByRole('button', { name: /Delete Test translator|Удалить профиль/ })
+      .first();
+    await remove.click();
+    const dialog = options.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await options.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(remove).toBeFocused();
+    await remove.click();
+    await dialog
+      .getByRole('button', { name: message('delete'), exact: true })
+      .click();
+    await expect(remove).toHaveCount(0);
+    await expect(
+      reopened.getByRole('button', { name: message('chooseProvider') }),
+    ).toBeVisible();
   } finally {
     await context.close();
   }

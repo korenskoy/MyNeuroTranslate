@@ -11,6 +11,7 @@ import {
 import { renderBilingual } from '../../lib/dom/render-bilingual';
 import { walkSegments, type Segment } from '../../lib/dom/segmenter';
 import {
+  parsePageTranslation,
   parseTranslation,
   placeholderCounts,
   plainTranslation,
@@ -50,7 +51,7 @@ test('round trip preserves text, whitespace, links and opaque markup', () => {
   );
   const serialized = serialize(segment!);
   expect(serialized.src).toBe(
-    'Read <g1>A &amp; B <g2>&lt;API&gt;</g2></g1> or run <x1/>.<x2/>',
+    'Read <g1>A &amp; B <g2>&lt;API&gt;</g2></g1> or run <x1>npm i</x1>.<x2/>',
   );
   expect(placeholderCounts(serialized.src)).toEqual({ groups: 2, atoms: 2 });
   const parts = parseTranslation(serialized.src, 2, 2)!;
@@ -63,9 +64,13 @@ test('round trip preserves text, whitespace, links and opaque markup', () => {
   expect(node.querySelector('span')).toBeTruthy();
 });
 
-test('allows reordering and raw text, then appends missing atoms', () => {
+test('parses complete markers and raw text without treating it as HTML', () => {
   expect(
-    parseTranslation('<g2>2 < 4 & OK</g2> <g1><em>tag</em><x2/></g1>', 2, 2),
+    parseTranslation(
+      '<g2>2 < 4 & OK</g2> <g1><em>tag</em><x2/></g1><x1/>',
+      2,
+      2,
+    ),
   ).toEqual([
     { kind: 'open', id: 2 },
     { kind: 'text', text: '2 < 4 & OK' },
@@ -90,6 +95,7 @@ test.each([
   '<g1><g2>text<x3/></g2></g1>',
   '<g1><g2>text</x1></g2></g1>',
   '<g1><g2>text<x1></g2></g1>',
+  '<g1><g2>text<x1/></g2></g1>',
 ])('rejects invalid placeholders in %s', (value) => {
   expect(parseTranslation(value, 2, 2)).toBeUndefined();
 });
@@ -175,7 +181,10 @@ test('replaces text by original placeholder and restores the same nodes and whit
   const edits = replacement(
     segment!.pieces,
     source,
-    parseTranslation('Lee <g2>cursiva</g2> o <g1>negrita</g1>.', 2, 0)!,
+    parsePageTranslation(
+      source.src,
+      'Lee <g1>negrita</g1> o <g2>cursiva</g2>.',
+    )!,
   );
   for (const { node, value } of edits) {
     const changed = node.data !== value;
@@ -188,6 +197,84 @@ test('replaces text by original placeholder and restores the same nodes and whit
   expect([...block.childNodes]).toEqual(children);
   for (const { node } of edits) writes.restore(node);
   expect(block.outerHTML).toBe(original);
+});
+
+test('replaces by gap without moving code, including when a gap becomes empty', () => {
+  const [segment] = segments(
+    '<p>Before <code>isOpen</code>, <code>withGlobal</code> returns <code>false</code>.</p>',
+  );
+  const source = serialize(segment!);
+  const block = segment!.block;
+  const code = [...block.querySelectorAll('code')];
+  const parts = parsePageTranslation(
+    source.src,
+    'Проверяем <x1/><x2/> возвращает <x3/>.',
+  )!;
+  for (const { node, value } of replacement(segment!.pieces, source, parts))
+    node.data = value;
+  expect(block.innerHTML).toBe(
+    'Проверяем <code>isOpen</code><code>withGlobal</code> возвращает <code>false</code>.',
+  );
+  expect([...block.querySelectorAll('code')]).toEqual(code);
+  expect(
+    parsePageTranslation(source.src, 'Проверяем, возвращает.'),
+  ).toBeUndefined();
+  expect(
+    parsePageTranslation(source.src, 'Проверяем <x2/><x1/> возвращает <x3/>.'),
+  ).toBeUndefined();
+  expect(
+    parsePageTranslation('<g1>link</g1><x1/>', '<g1>ссылка</g1> на <x1/>'),
+  ).toBeUndefined();
+});
+
+test('keeps literal terms in the request, isolates cache keys and rejects bunched terms', () => {
+  const [first, second] = segments(
+    '<p>Ports the <span><code>custom-scroll</code></span> fix from <a>repo#1</a>.</p>' +
+      '<p>Ports the <span><code>scrollbar-color</code></span> fix from <a>repo#1</a>.</p>',
+  ).map(serialize);
+  expect(first!.src).toBe(
+    'Ports the <x1>custom-scroll</x1> fix from <g1>repo#1</g1>.',
+  );
+  expect(second!.src).not.toBe(first!.src);
+  expect(
+    parsePageTranslation(
+      first!.src,
+      'Переносит исправление из <x1/> <g1>repo#1</g1>.',
+    ),
+  ).toBeUndefined();
+  expect(
+    parsePageTranslation(
+      first!.src,
+      'Переносит исправление <x1>wrong</x1> из <g1>repo#1</g1>.',
+    ),
+  ).toBeUndefined();
+  const [body] = segments(
+    '<p><code>.custom-scroll:hover</code> toggles <code>scrollbar-color</code> on every <code>Modal</code> slide.</p>',
+  ).map(serialize);
+  expect(
+    parsePageTranslation(body!.src, '<x1/> Весь перевод. <x2/> <x3/>'),
+  ).toBeUndefined();
+});
+
+test('escapes literal terms and omits excluded descendants and decorative attributes', () => {
+  const [src] = segments(
+    '<p>Run <code>&lt;/x1&gt; &amp; <i>safe</i><b hidden>secret</b><i translate="no">private</i></code><img alt="private"></p>',
+  ).map(serialize);
+  expect(src!.src).toBe('Run <x1>&lt;/x1&gt; &amp; safe</x1><x2/>');
+  expect(parsePageTranslation(src!.src, src!.src)).toBeDefined();
+});
+
+test('preserves GitHub inline code but skips excluded subtrees and code blocks', () => {
+  const parsed = segments(
+    '<p>Run <code class="notranslate">test</code> now.</p>' +
+      '<p class="notranslate">Excluded <code class="notranslate">private</code>.</p>' +
+      '<pre><code class="notranslate">sample block</code></pre>' +
+      '<p>Visible <code class="notranslate" translate="no">private</code>.</p>',
+  ).map(serialize);
+  expect(parsed.map((s) => s.src)).toEqual([
+    'Run <x1>test</x1> now.',
+    'Visible .',
+  ]);
 });
 
 test('external text becomes the next original and survives restoration', () => {

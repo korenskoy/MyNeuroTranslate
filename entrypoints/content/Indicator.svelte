@@ -34,9 +34,13 @@
     confirm: () => void;
     cost?: Spend;
   } = $props();
+  let dismissed = $state(false);
+  const translating = $derived(
+    status === 'detecting' || status === 'translating',
+  );
 </script>
 
-{#if !hidden}
+{#if !hidden && (!dismissed || warning)}
   <aside lang={t('interfaceLocale')}>
     {#if warning}
       <LimitConfirmation {warning} {confirm} cancel={restore} />
@@ -54,7 +58,7 @@
           <span role="status">{t('pageSameLanguage')}</span>
           <button class="text-button" onclick={force}>{t('pageForce')}</button>
         {:else}
-          <span role="status">
+          <span role="status" class:activity={translating}>
             {status === 'done'
               ? skipped
                 ? t('pageSkipped', String(skipped))
@@ -68,14 +72,32 @@
         {#if status === 'done' && skipped}
           <button class="text-button" onclick={retry}>{t('pageRetry')}</button>
         {/if}
-        <button class="text-button" onclick={restore}
-          >{t('pageOriginal')}</button
+        <button class="text-button" onclick={restore}>{t('pageRestore')}</button
         >
+        <button
+          class="text-button dismiss"
+          type="button"
+          aria-label={t('hideIndicator')}
+          title={t('hideIndicator')}
+          onclick={() => (dismissed = true)}
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            aria-hidden="true"
+          >
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
       </div>
-      {#if status === 'detecting' || status === 'translating'}
+      {#if translating && total}
         <progress
-          value={total ? done + skipped : undefined}
-          max={total || 1}
+          value={done + skipped}
+          max={total}
           aria-label={t('translating')}
         ></progress>
       {/if}

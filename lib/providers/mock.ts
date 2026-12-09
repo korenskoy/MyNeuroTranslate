@@ -57,9 +57,9 @@ export function mockProvider(
     const page = segmentList !== undefined;
     const input = segmentList ?? user;
     const parts = input.split(
-      /(<\/?s\b[^>]*>|<\/?g\d+>|<x\d+\/>|&(?:amp|lt|gt);)/g,
+      /(<\/?s\b[^>]*>|<\/?g\d+>|<x\d+\/>|<x\d+>[^<>]*<\/x\d+>|&(?:amp|lt|gt);)/g,
     );
-    const translated = parts
+    let translated = parts
       .map((part, index) =>
         index % 2
           ? part
@@ -68,6 +68,14 @@ export function mockProvider(
             ),
       )
       .join('');
+    if (
+      import.meta.env.MODE === 'e2e' &&
+      model.startsWith('mock-dropped-markers')
+    ) {
+      translated = translated.replace(/<x\d+\/>|<x\d+>[^<>]*<\/x\d+>/g, '');
+      if (model.endsWith('-and-fragment') && attempts === 2)
+        translated = translated.replace(/<s id="5">[\s\S]*?<\/s>/, '');
+    }
     const chunks =
       translated.match(page ? /[\s\S]{1,24}/gu : /[\s\S]{1,12}/gu) ?? [];
     if (fast) yield { type: 'text', text: translated };

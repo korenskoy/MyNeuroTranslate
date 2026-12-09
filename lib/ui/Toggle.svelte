@@ -43,7 +43,7 @@
     height: 22px;
     margin: 0;
     padding: 2px;
-    border: 1px solid var(--border);
+    border: 1px solid var(--control);
     border-radius: 12px;
     background: var(--surface-muted);
     cursor: pointer;
@@ -58,13 +58,13 @@
   }
 
   input:checked {
-    background: var(--accent);
-    border-color: var(--accent);
+    background: var(--text);
+    border-color: var(--text);
   }
 
   input:checked::before {
     justify-self: end;
-    background: var(--accent-text);
+    background: var(--surface);
   }
 
   input:disabled {

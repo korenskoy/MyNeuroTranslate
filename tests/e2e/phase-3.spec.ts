@@ -118,7 +118,7 @@ for (const name of pages) {
         await popup.getByRole('button', { name: text.restore }).click();
       } else {
         await indicator
-          .getByRole('button', { name: text.original, exact: true })
+          .getByRole('button', { name: text.restore, exact: true })
           .click();
       }
       await expect.poll(() => site.content()).toBe(original);
@@ -155,6 +155,31 @@ test('shows provider failure and retries from the page', async ({
     await shot(site, 'indicator-progress');
     await expect(indicator.getByRole('status')).toHaveText(text.done);
     await expect(site.locator('mnt-t')).toHaveCount(8);
+  } finally {
+    await context.close();
+  }
+});
+
+test('hiding the indicator does not stop page translation', async ({
+  fixtureOrigin,
+}, info) => {
+  const context = await launch(
+    info.outputPath('profile'),
+    '.output/chrome-mv3-e2e',
+  );
+  try {
+    await configure(context);
+    const site = await openPage(context, fixtureOrigin + '/article');
+    const popup = await openPopup(context);
+    await translate(popup);
+    const indicator = site.locator('mnt-indicator');
+    await indicator
+      .getByRole('button', { name: /Hide indicator|Скрыть индикатор/ })
+      .click();
+    await expect(indicator.locator('aside')).toHaveCount(0);
+    await expect(site.locator('mnt-t')).toHaveCount(8);
+    await popup.getByRole('button', { name: text.restore }).click();
+    await expect(site.locator('mnt-t')).toHaveCount(0);
   } finally {
     await context.close();
   }

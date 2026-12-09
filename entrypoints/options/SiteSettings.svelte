@@ -5,7 +5,10 @@
   import type { Settings } from '../../lib/settings/types';
   import Toggle from '../../lib/ui/Toggle.svelte';
 
-  let { settings }: { settings: Settings } = $props();
+  let {
+    settings,
+    siteOnly = false,
+  }: { settings: Settings; siteOnly?: boolean } = $props();
   let address = $state('');
   let choice = $state<'always' | 'never'>('always');
   let busy = $state(false);
@@ -52,17 +55,19 @@
   }
 </script>
 
-<h2>{t('sitesSettings')}</h2>
-<Toggle
-  label={t('globalAuto')}
-  checked={settings.auto.allForeign}
-  disabled={busy}
-  change={(checked) =>
-    void save(() => setGlobalAuto(checked), 'globalPermissionDenied')}
-/>
-{#if settings.autoAccess.globalRevoked}<p class="caption">
-    {t('globalPermissionRevoked')}
-  </p>{/if}
+{#if !siteOnly}
+  <h2>{t('sitesSettings')}</h2>
+  <Toggle
+    label={t('globalAuto')}
+    checked={settings.auto.allForeign}
+    disabled={busy}
+    change={(checked) =>
+      void save(() => setGlobalAuto(checked), 'globalPermissionDenied')}
+  />
+  {#if settings.autoAccess.globalRevoked}<p class="caption">
+      {t('globalPermissionRevoked')}
+    </p>{/if}
+{/if}
 <form class="settings-actions" onsubmit={add}>
   <label class="settings-field">
     {t('siteAddress')}
@@ -111,7 +116,7 @@
             class="secondary"
             disabled={busy}
             onclick={() => void changeRule(origin, 'always')}
-            >{t('grantAccess')}</button
+            >{t('grantSiteAccess')}</button
           >
         {/if}
         <button

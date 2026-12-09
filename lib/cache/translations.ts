@@ -43,7 +43,7 @@ export async function translationKey(
   );
   return hash(
     JSON.stringify([
-      PROMPT_VERSION,
+      PROMPT_VERSION[kind],
       kind,
       profile.preset,
       profile.baseUrl,

@@ -7,7 +7,9 @@ import {
   type PageState,
 } from '../messaging/protocol';
 import {
+  parsePageTranslation,
   parseTranslation,
+  decodeText,
   placeholderCounts,
   plainTranslation,
   escapeText,
@@ -44,10 +46,27 @@ const batchLimits = {
 type Job = {
   segments: Segment[];
   retry: boolean;
-  plainOnInvalid?: boolean;
+  retriedInvalid?: boolean;
+  recoveredFragments?: Map<string, string>;
   timeouts?: number;
   transientRetries?: number;
 };
+
+function splitOnMarkers(segment: Segment) {
+  const slots = segment.src.split(/(<\/?g\d+>|<x\d+\/>|<x\d+>[^<>]*<\/x\d+>)/g);
+  if (slots.length < 2) return;
+  const fragments: { id: string; src: string }[] = [];
+  const context = slots
+    .map((src, index) => {
+      if (index % 2 || !/\p{L}/u.test(decodeText(src))) return src;
+      const id = String(index + 1);
+      fragments.push({ id, src });
+      return `<f id="${id}">${src}</f>`;
+    })
+    .join('');
+  if (fragments.length) return { segment, slots, fragments, context };
+}
+
 type Session = {
   port: Browser.runtime.Port;
   controller: AbortController;
@@ -142,11 +161,20 @@ async function translate(session: Session, job: Job) {
   let refusal = false;
   const profile = session.profile!;
   const segments = [...pending.values()];
+  const fallback = job.retriedInvalid
+    ? splitOnMarkers(segments[0]!)
+    : undefined;
+  const translatedFragments = new Map(job.recoveredFragments);
+  const fragmentsToTranslate = fallback?.fragments.filter(
+    ({ id }) => !translatedFragments.has(id),
+  );
+  const fragmentIds = new Set(fragmentsToTranslate?.map(({ id }) => id));
   const prompt = pagePrompt(
-    segments,
+    fragmentsToTranslate ?? segments,
     session.context!,
     session.target!,
     session.glossary,
+    fallback?.context,
   );
   prompt.onActivity = timeout.reset;
   const accepted: { segment: Segment; dst: string }[] = [];
@@ -172,26 +200,64 @@ async function translate(session: Session, job: Job) {
     }
     if (!refusal) {
       for (const result of localResults) accept(result);
+      if (fallback && session.pending.has(fallback.segment.id)) {
+        const { segment, slots, fragments } = fallback;
+        const complete = translatedFragments.size === fragments.length;
+        if (!complete && !job.recoveredFragments) {
+          pending.delete(segment.id);
+          session.retries.push({
+            ...job,
+            recoveredFragments: translatedFragments,
+          });
+        } else if (translatedFragments.size) {
+          const dst = slots
+            .map((src, index) => {
+              const text = translatedFragments.get(String(index + 1));
+              if (text === undefined) return src;
+              return (
+                (src.match(/^\s*/)?.[0] ?? '') +
+                escapeText(text) +
+                (src.match(/\s*$/)?.[0] ?? '')
+              );
+            })
+            .join('');
+          pending.delete(segment.id);
+          if (complete) accepted.push({ segment, dst });
+          delivered.push(segment.id);
+          segmentResult(session, segment.id, dst);
+        }
+      }
       session.concurrency!.succeeded();
     }
 
     function accept({ id, text }: { id: string; text: string }) {
+      if (fallback) {
+        const fragment = decodeText(text).trim();
+        if (
+          fragmentIds.has(id) &&
+          /[\p{L}\p{N}]/u.test(fragment) &&
+          parseTranslation(text, 0, 0) &&
+          !translatedFragments.has(id)
+        )
+          translatedFragments.set(id, fragment);
+        return;
+      }
       const segment = pending.get(id);
       if (!segment || !session.pending.has(id)) return;
       pending.delete(id);
-      const { groups, atoms } = placeholderCounts(segment.src);
-      if (text.trim() && parseTranslation(text, groups, atoms)) {
+      if (text.trim() && parsePageTranslation(segment.src, text)) {
         accepted.push({ segment, dst: text });
         delivered.push(id);
         segmentResult(session, id, text);
-      } else if (!job.plainOnInvalid) {
+      } else if (!job.retriedInvalid) {
         session.retries.push({
           segments: [segment],
           retry: true,
-          plainOnInvalid: true,
+          retriedInvalid: true,
         });
       } else {
-        const plain = plainTranslation(text);
+        const { groups, atoms } = placeholderCounts(segment.src);
+        const plain = groups || atoms ? '' : plainTranslation(text);
         if (plain.trim()) {
           delivered.push(id);
           segmentResult(session, id, escapeText(plain), true);

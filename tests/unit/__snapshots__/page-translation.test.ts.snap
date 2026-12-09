@@ -45,7 +45,7 @@ exports[`segments documentation.html in document order 1`] = `
   ],
   [
     "p",
-    "Keep your <g1>access token</g1> in an environment variable. Start the client with <x1/>.",
+    "Keep your <g1>access token</g1> in an environment variable. Start the client with <x1>relay start --quiet</x1>.",
   ],
   [
     "h2",
@@ -53,7 +53,7 @@ exports[`segments documentation.html in document order 1`] = `
   ],
   [
     "p",
-    "Press <x1/> to run the command.<x2/>See the <g1>relay reference</g1> for more details.",
+    "Press <x1>Enter</x1> to run the command.<x2/>See the <g1>relay reference</g1> for more details.",
   ],
 ]
 `;
@@ -170,7 +170,7 @@ exports[`segments readme.html in document order 1`] = `
   ],
   [
     "li",
-    "Open <x1/> and set a folder.",
+    "Open <x1>kite.json</x1> and set a folder.",
   ],
   [
     "div",

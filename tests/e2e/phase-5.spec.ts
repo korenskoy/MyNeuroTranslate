@@ -96,7 +96,7 @@ test('reuses page translations, forces a refresh, confirms the page limit and cl
     );
 
     await controls.getByRole('button', { name: again }).click();
-    await expect(controls.getByRole('alert')).toHaveText(
+    await expect(controls.getByRole('dialog')).toContainText(
       /Monthly limit|Месячный лимит/,
     );
     expect(await requests(worker)).toBe(refreshed);
@@ -202,11 +202,14 @@ test('caches whole popup translations and requires confirmation for another text
     });
     await input.fill(source + ' There are no clouds in the sky.');
     await button.click();
-    await expect(popup.getByRole('alert')).toHaveText(
-      /Daily limit|Дневной лимит/,
-    );
+    const confirmation = popup.getByRole('dialog');
+    await expect(confirmation).toContainText(/Daily limit|Дневной лимит/);
+    await popup.keyboard.press('Escape');
+    await expect(confirmation).toHaveCount(0);
+    await expect(button).toBeFocused();
     expect(await requests(worker)).toBe(first);
-    await popup.getByRole('button', { name: proceed }).click();
+    await button.click();
+    await confirmation.getByRole('button', { name: proceed }).click();
     await expect(popup.locator('.result')).toContainText('ehT robrah si mlac');
     await expect(button).toBeEnabled({ timeout: 10_000 });
     expect(await requests(worker)).toBe(first + 1);

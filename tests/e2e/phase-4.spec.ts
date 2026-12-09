@@ -19,6 +19,59 @@ const replace = (popup: Page) =>
   popup.getByRole('radio', { name: /^(Replace|Замена)$/ });
 const bilingual = (popup: Page) =>
   popup.getByRole('radio', { name: /^(Bilingual|Двуязычный)$/ });
+
+for (const missingFragment of [false, true]) {
+  test(`recovers inline code positions when the provider drops markers${missingFragment ? ' and then a fragment' : ''}`, async ({
+    fixtureOrigin,
+  }, info) => {
+    const context = await launch(
+      info.outputPath('profile'),
+      '.output/chrome-mv3-e2e',
+    );
+    try {
+      const worker = await configure(
+        context,
+        {
+          ...mock,
+          model: missingFragment
+            ? 'mock-dropped-markers-and-fragment'
+            : 'mock-dropped-markers',
+        },
+        'border',
+        'ru',
+        'replace',
+      );
+      const site = await openPage(context, fixtureOrigin + '/article');
+      await site.setContent(
+        `<!doctype html><html lang="en"><p id="sample"><a href="#15800">#15800</a> keeps values with <code>useCurrentOrPrev</code>. When the parent passes <code>isOpen</code>, the <code>activationFn</code> of <code>withGlobal</code> returns <code>false</code>.</p>`,
+      );
+      const paragraph = site.locator('#sample');
+      const original = await paragraph.textContent();
+      const codes = await paragraph.locator('code').elementHandles();
+      const popup = await openPopup(context);
+      await translate(popup);
+      await expect(paragraph).toHaveText(
+        '#15800 speek seulav htiw useCurrentOrPrev. nehW eht tnerap sessap isOpen, eht activationFn fo withGlobal snruter false.',
+      );
+      for (const code of codes)
+        expect(await code.evaluate((node) => node.isConnected)).toBe(true);
+      const requests = await worker.evaluate(() =>
+        performance
+          .getEntriesByName('mnt-mock-request')
+          .map((entry) => (entry as PerformanceMark).detail as string),
+      );
+      expect(requests).toHaveLength(missingFragment ? 3 : 2);
+      if (missingFragment)
+        expect(requests[2]?.match(/<s id="\d+">/g)).toEqual(['<s id="5">']);
+      expect(requests[1]).toContain('<original>');
+      await popup.getByRole('button', { name: text.restore }).click();
+      await expect(paragraph).toHaveText(original!);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
 const requestTimes = (worker: Worker) =>
   worker.evaluate(() =>
     performance
@@ -55,7 +108,7 @@ for (const name of ['article', 'documentation']) {
       const paragraph = site.locator('p').first();
       const before = await paragraph.textContent();
       const popup = await openPopup(context);
-      await expect(popup.locator('.output')).toHaveCount(0);
+      await expect(popup.locator('.output .result')).toHaveCount(0);
       await translate(popup);
       await expect(done(site)).toHaveText(text.done);
       const requests = await requestTimes(worker);

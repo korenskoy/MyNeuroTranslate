@@ -6,8 +6,10 @@ export type Piece = {
 };
 export type Segment = { block: Element; pieces: Piece[] };
 
+// GitHub marks inline code as .notranslate. Keep these literal terms in the
+// sentence as opaque elements, just as we do for unmarked code.
 const excluded =
-  'head,script,style,noscript,template,pre,textarea,input,select,svg,math,canvas,iframe,object,embed,[contenteditable],[translate="no" i],.notranslate,mnt-t,mnt-indicator';
+  'head,script,style,noscript,template,pre,textarea,input,select,svg,math,canvas,iframe,object,embed,[contenteditable],[translate="no" i],.notranslate:not(code,kbd,var),mnt-t,mnt-indicator';
 const controls =
   'button,label,summary,menu li,[role~="button"],[role~="tab"],[role~="menuitem"],[role~="menuitemcheckbox"],[role~="menuitemradio"],[role~="option"],nav a,[role~="navigation"] a';
 

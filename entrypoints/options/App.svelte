@@ -30,6 +30,7 @@
   import SiteSettings from './SiteSettings.svelte';
   import GlossarySettings from './GlossarySettings.svelte';
   import BridgeInstall from '../../lib/ui/BridgeInstall.svelte';
+  import ConfirmDialog from '../../lib/ui/ConfirmDialog.svelte';
   import { modelPrice } from '../../lib/usage/prices';
 
   const sections = {
@@ -51,11 +52,11 @@
   }
 
   const welcomeSteps = [
-    'targetLanguage',
+    'welcomeStart',
     'welcomeConnection',
     'displaySettings',
-    'welcomeLimit',
-    'welcomeFirstTranslation',
+    'welcomeSiteRule',
+    'welcomeReady',
   ] as const;
   let settings = $state<Settings>();
   let section = $state(getSection());
@@ -104,6 +105,7 @@
   let bridgeChecked = $state(false);
   let formTitle = $state<HTMLHeadingElement>();
   let listTitle = $state<HTMLHeadingElement>();
+  let deletion = $state<{ item: ProviderProfile; invoker: HTMLElement }>();
   let requestId = 0;
 
   const preset = $derived(profile && presets[profile.preset]);
@@ -454,7 +456,6 @@
   }
 
   async function remove(value: ProviderProfile) {
-    if (!window.confirm(t('confirmDelete', value.name))) return;
     try {
       settings = await withSettingsLock(async () => {
         const current = await settingsItem.getValue();
@@ -478,6 +479,8 @@
         }
         return next;
       });
+      await tick();
+      (listTitle ?? stepHeading)?.focus();
     } catch {
       error = t('errorSave');
     }
@@ -516,17 +519,14 @@
   <main id={section}>
     {#if welcome}
       <h2>{t('welcomeSettings')}</h2>
-      <ol aria-label={t('welcomeSettings')}>
+      <ol class="steps" aria-label={t('welcomeSettings')}>
         {#each welcomeSteps as title, index (title)}
           <li aria-current={index === step ? 'step' : undefined}>
-            {#if index === step}
-              <h3 bind:this={stepHeading} tabindex="-1">{t(title)}</h3>
-            {:else}
-              {t(title)}
-            {/if}
+            <span class="step-number">{index + 1}</span><span>{t(title)}</span>
           </li>
         {/each}
       </ol>
+      <h3 bind:this={stepHeading} tabindex="-1">{t(welcomeSteps[step]!)}</h3>
     {/if}
     {#if section === 'cache' || section === 'usage'}
       {#if settings}{#key section}<UsageSettings
@@ -559,10 +559,10 @@
         {:else if step === 2}
           <PreferenceSettings {settings} section="welcomeDisplay" />
         {:else if step === 3}
-          <p>{t('welcomeLimitHint')}</p>
-          <PreferenceSettings {settings} section="welcomeLimit" />
+          <SiteSettings {settings} siteOnly />
         {:else}
           <p>{t('welcomeOpenArticle')}</p>
+          <PreferenceSettings {settings} section="welcomeLimit" />
         {/if}
       {/if}
     {:else if profile}
@@ -918,7 +918,16 @@
             <li>
               <div>
                 <strong>{item.name}</strong>
-                <div class="caption">{label(item.preset)} · {item.model}</div>
+                <p class="caption">{label(item.preset)} · {item.model}</p>
+                {#if item.kind !== 'mock'}
+                  <p class="caption">
+                    {t(
+                      item.kind === 'local'
+                        ? 'localConnection'
+                        : 'cloudConnection',
+                    )}
+                  </p>
+                {/if}
               </div>
               <div class="actions">
                 <button
@@ -931,7 +940,9 @@
                   class="text-button danger"
                   type="button"
                   aria-label={t('deleteProfile', item.name)}
-                  onclick={() => remove(item)}>{t('delete')}</button
+                  onclick={(event) =>
+                    (deletion = { item, invoker: event.currentTarget })}
+                  >{t('delete')}</button
                 >
               </div>
             </li>
@@ -992,56 +1003,112 @@
         <a href="#providers">{t('welcomeClose')}</a>
       </div>
     {/if}
+    {#if deletion}
+      <ConfirmDialog
+        title={t('confirmDelete', deletion.item.name)}
+        action={t('delete')}
+        invoker={deletion.invoker}
+        confirm={() => {
+          const item = deletion?.item;
+          deletion = undefined;
+          if (item) void remove(item);
+        }}
+        cancel={() => (deletion = undefined)}
+      />
+    {/if}
   </main>
 </div>
 
 <style>
   header {
-    padding: 24px 32px;
     border-bottom: 1px solid var(--border);
   }
+  header h1 {
+    box-sizing: border-box;
+    max-width: 1280px;
+    margin-inline: auto;
+    padding: 16px 24px;
+    font-size: 1.125rem;
+    letter-spacing: -0.035em;
+  }
   .layout {
+    box-sizing: border-box;
     display: grid;
-    grid-template-columns: 172px minmax(0, 680px);
-    gap: 32px;
-    padding: 24px 32px;
+    grid-template-columns: 200px minmax(0, 1fr);
+    max-width: 1280px;
+    margin: 24px auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  nav {
+    padding: 16px 12px;
+    border-inline-end: 1px solid var(--border);
+    background: var(--surface-muted);
   }
   nav a {
     display: block;
     padding: 8px 12px;
     border-radius: 6px;
-    color: var(--text);
+    border: 1px solid transparent;
+    color: var(--text-muted);
     text-decoration: none;
     font-weight: 500;
   }
+  nav a:is(:hover, [aria-current='page']) {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+  }
   nav a[aria-current='page'] {
-    background: var(--accent-soft);
+    font-weight: 650;
   }
   main {
     min-width: 0;
     display: grid;
     gap: 16px;
     align-content: start;
+    padding: 24px 32px;
   }
   h3 {
     margin: 0;
-    display: inline-block;
-    font-size: inherit;
+    font-size: 18px;
     font-weight: 600;
   }
-  ol {
+  .steps {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
     margin: 0;
-    padding-inline-start: 24px;
+    padding: 0;
+    border-bottom: 1px solid var(--border);
     color: var(--text-muted);
   }
-  ol li {
-    display: list-item;
-    padding-block: 2px;
+  .steps li {
+    display: grid;
+    place-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 4px;
     border: 0;
+    font-size: 12px;
   }
-  ol li[aria-current='step'] {
+  .step-number {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 1px solid var(--control);
+    border-radius: 50%;
+  }
+  .steps li[aria-current='step'] {
     color: var(--text);
-    font-weight: 600;
+    font-weight: 650;
+  }
+  li[aria-current='step'] .step-number {
+    color: var(--action-text);
+    background: var(--action);
+    border-color: var(--action);
   }
   .welcome-actions {
     margin-block-start: 8px;
@@ -1083,7 +1150,7 @@
     align-items: center;
   }
   .mono {
-    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-family: var(--font-mono);
   }
   ul {
     list-style: none;
@@ -1108,13 +1175,21 @@
     color: var(--danger);
   }
   @media (max-width: 620px) {
-    header {
-      padding: 16px;
-    }
     .layout {
       grid-template-columns: minmax(0, 1fr);
-      gap: 16px;
+      margin: 0;
+    }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      border-inline-end: 0;
+      border-bottom: 1px solid var(--border);
+    }
+    main {
       padding: 16px;
+    }
+    .assignments {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

@@ -39,7 +39,7 @@
     width: fit-content;
     padding: 2px;
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 6px;
     margin: 0;
   }
   label {
@@ -61,10 +61,10 @@
     cursor: inherit;
   }
   input:checked + span {
-    background: var(--accent-soft);
+    background: var(--selection);
   }
   input:focus-visible + span {
-    outline: 2px solid var(--accent);
+    outline: 2px solid var(--text);
   }
   fieldset:disabled {
     opacity: 0.65;

@@ -77,6 +77,7 @@
   "sourceDetected": {
     "message": "Определён язык: $1"
   },
+  "sourceAutomatic": { "message": "Язык определяется автоматически" },
   "sourceUnknown": {
     "message": "Язык не определён"
   },
@@ -557,5 +558,20 @@
   "bridgeCommandCopyError": {
     "message": "Не удалось скопировать команду."
   },
-  "siteAddressExample": { "message": "https://example.org" }
+  "siteAddressExample": { "message": "https://example.org" },
+  "textSection": { "message": "Перевод текста" },
+  "preparingText": { "message": "Ожидаем ответ провайдера…" },
+  "emptyTranslation": { "message": "Здесь появится перевод." },
+  "limitReached": { "message": "Достигнут лимит расходов" },
+  "pageActive": { "message": "Активен" },
+  "pageFailed": { "message": "Перевод страницы прерван." },
+  "hideIndicator": { "message": "Скрыть индикатор" },
+  "welcomeStart": { "message": "Начало" },
+  "welcomeSiteRule": { "message": "Правило сайта" },
+  "welcomeReady": { "message": "Готово" },
+  "cloudConnection": { "message": "Облачный API" },
+  "localConnection": { "message": "Локальный мост" },
+  "noProvider": { "message": "Провайдер не выбран." },
+  "grantSiteAccess": { "message": "Вернуть доступ к сайту" },
+  "popupUsage": { "message": "Открыть историю расходов" }
 }

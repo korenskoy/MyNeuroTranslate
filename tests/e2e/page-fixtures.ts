@@ -40,7 +40,6 @@ export const local: ProviderProfile = {
 export const text = {
   translate: /^(Translate page|Перевести страницу)$/,
   restore: /^(Show original|Показать оригинал)$/,
-  original: /^(Original|Оригинал)$/,
   retry: /^(Retry|Повторить)$/,
   force: /^(Translate anyway|Всё равно перевести)$/,
   progress: /^(Translation: \d+ of \d+|Перевод: \d+ из \d+)$/,
@@ -144,15 +143,25 @@ export async function openPage(
 
 export async function openPopup(context: BrowserContext) {
   const worker = context.serviceWorkers()[0]!;
-  const [page] = await Promise.all([
-    context.waitForEvent('page'),
-    worker.evaluate(
-      (url) => chrome.tabs.create({ url, active: false }),
-      popupUrl,
-    ),
-  ]);
-  await page.setViewportSize({ width: 380, height: 520 });
-  await page.waitForURL(popupUrl);
+  const tabId = await worker.evaluate(
+    async () =>
+      (await chrome.tabs.query({ active: true, lastFocusedWindow: true }))[0]
+        ?.id,
+  );
+  const page = await context.newPage();
+  // A toolbar popup keeps the underlying tab active. Headless Chromium defers
+  // loading an inactive extension tab, so bind the test popup to that tab.
+  if (tabId !== undefined)
+    await page.addInitScript((id) => {
+      if (location.protocol !== 'chrome-extension:' || !chrome.tabs) return;
+      const query = chrome.tabs.query.bind(chrome.tabs);
+      chrome.tabs.query = ((filter: chrome.tabs.QueryInfo) =>
+        filter.active && filter.lastFocusedWindow
+          ? chrome.tabs.get(id).then((tab) => [tab])
+          : query(filter)) as typeof chrome.tabs.query;
+    }, tabId);
+  await page.setViewportSize({ width: 440, height: 520 });
+  await page.goto(popupUrl);
   return page;
 }
 
