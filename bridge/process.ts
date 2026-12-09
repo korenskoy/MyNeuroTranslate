@@ -1,6 +1,4 @@
-import { execFile, spawn } from 'node:child_process';
-import { readdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { ProviderError } from '../lib/providers/errors.ts';
 import type { EngineInfo, NativeTranslation } from '../lib/messaging/native.ts';
@@ -31,30 +29,6 @@ export function processEnv(run: string) {
   for (const name of ['SSL_CERT_FILE', 'SSL_CERT_DIR', 'NODE_EXTRA_CA_CERTS'])
     if (process.env[name]) env[name] = process.env[name];
   return env;
-}
-
-// Chrome-family browsers quarantine every file their native hosts create.
-// Bun-compiled engines unpack libraries to TMPDIR and Gatekeeper refuses to
-// load quarantined ones. Unpacked files are reused, so clearing the flag once
-// lets the next launch work. Returns how many files were released.
-export async function releaseQuarantine(dir: string) {
-  if (process.platform !== 'darwin') return 0;
-  const names = await readdir(dir).catch(() => []);
-  const released = await Promise.all(
-    names
-      .filter((name) => name.startsWith('.bun-'))
-      .map(
-        (name) =>
-          new Promise<boolean>((resolve) =>
-            execFile(
-              '/usr/bin/xattr',
-              ['-d', 'com.apple.quarantine', join(dir, name)],
-              (error) => resolve(!error),
-            ),
-          ),
-      ),
-  );
-  return released.filter(Boolean).length;
 }
 
 export function launch(

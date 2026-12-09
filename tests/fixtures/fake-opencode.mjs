@@ -40,7 +40,10 @@ const server = createServer(async (request, response) => {
       .writeHead(200, { 'Content-Type': 'application/json' })
       .end(JSON.stringify(data));
   const empty = () => response.writeHead(204).end();
-  if (path === '/api/info') return json({ version: '2.4.2' });
+  if (path === '/api/info')
+    return json({
+      version: process.env.MNT_FIXTURE_OPENCODE_VERSION ?? '2.4.2',
+    });
   if (path === '/api/model')
     return json({
       data: [

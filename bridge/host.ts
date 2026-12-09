@@ -18,7 +18,7 @@ import { OpenCode } from './opencode.ts';
 import { appData } from './paths.ts';
 import { debug, type Engine } from './process.ts';
 
-const version = '0.1.0';
+const version = '0.1.1';
 const home = homedir();
 const data = process.env.MNT_BRIDGE_DATA || appData();
 await mkdir(data, { recursive: true, mode: 0o700 });
@@ -34,7 +34,10 @@ const engines: Record<EngineName, Engine> = {
   opencode: new OpenCode({
     file: process.env.MNT_OPENCODE_BIN ?? 'opencode',
     dir: run,
-    tmp: join(data, 'opencode-tmp'),
+    tmp: join(
+      data,
+      process.platform === 'darwin' ? 'opencode-runtime' : 'opencode-tmp',
+    ),
     userHome: home,
   }),
 };

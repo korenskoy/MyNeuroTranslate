@@ -1,4 +1,4 @@
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
 import { constants } from 'node:fs';
 import {
   access,
@@ -12,7 +12,7 @@ import { homedir } from 'node:os';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { nativeHost } from '../lib/messaging/native.ts';
-import { appData, stableNode } from './paths.ts';
+import { appData, stableExecutable } from './paths.ts';
 
 const repo = fileURLToPath(new URL('..', import.meta.url));
 const chromeOrigin = 'chrome-extension://eflljbehhcpmiaaligbcebpkoahmoigp/';
@@ -42,6 +42,10 @@ const runtime = join(data, 'bridge');
 const launcher = join(data, 'bridge-host');
 const opencodeTmp = join(data, 'opencode-tmp');
 const mac = process.platform === 'darwin';
+const agentFile = join(home, 'Library/LaunchAgents', nativeHost + '.plist');
+const agentDomain = 'gui/' + process.getuid?.();
+const agent = join(runtime, 'bridge/agent.ts');
+const socket = join(data, 'ipc', 'bridge.sock');
 const targets = [
   [
     'Google/Chrome',
@@ -92,37 +96,53 @@ function loginPath(name: string) {
       .trim()
       .split('\n');
     const path = lines.at(-1)?.trim();
-    if (path && isAbsolute(path)) return path;
+    if (path && isAbsolute(path)) return stableExecutable(path);
   } catch {
     return undefined;
   }
 }
 
-// Starts OpenCode once outside the browser so Bun unpacks its libraries
-// without the browser's quarantine flag. See releaseQuarantine in process.ts.
-async function warmUp() {
-  const host = spawn(launcher, [], { stdio: ['pipe', 'pipe', 'ignore'] });
-  const body = Buffer.from(
-    JSON.stringify({ type: 'hello', id: 'install', engine: 'opencode' }),
+function plistString(value: string) {
+  return (
+    '<string>' +
+    value
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;') +
+    '</string>'
   );
-  const header = Buffer.alloc(4);
-  header.writeUInt32LE(body.length);
-  const done = new Promise<boolean>((resolve) => {
-    const timer = setTimeout(() => resolve(false), 60_000);
-    host.stdout.once('data', () => {
-      clearTimeout(timer);
-      resolve(true);
-    });
-    host.once('close', () => {
-      clearTimeout(timer);
-      resolve(false);
-    });
-  });
-  host.stdin.write(Buffer.concat([header, body]));
-  const ready = await done;
-  host.stdin.end();
-  if (!ready) host.kill();
-  return ready;
+}
+
+function agentPlist(args: string[], variables: Record<string, string>) {
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">',
+    '<plist version="1.0"><dict>',
+    '<key>Label</key>' + plistString(nativeHost),
+    '<key>ProgramArguments</key><array>' +
+      args.map(plistString).join('') +
+      '</array>',
+    '<key>EnvironmentVariables</key><dict>',
+    ...Object.entries(variables).map(
+      ([key, value]) => `<key>${key}</key>${plistString(value)}`,
+    ),
+    '</dict>',
+    '<key>KeepAlive</key><true/>',
+    '<key>Umask</key><integer>63</integer>',
+    '</dict></plist>',
+    '',
+  ].join('\n');
+}
+
+function stopAgent() {
+  if (!mac || root) return;
+  const target = agentDomain + '/' + nativeHost;
+  try {
+    execFileSync('/bin/launchctl', ['print', target], { stdio: 'ignore' });
+  } catch {
+    return;
+  }
+  execFileSync('/bin/launchctl', ['bootout', target], { stdio: 'inherit' });
 }
 
 async function atomicWrite(path: string, content: string, mode = 0o600) {
@@ -135,11 +155,11 @@ async function atomicWrite(path: string, content: string, mode = 0o600) {
   }
 }
 
-let opencode: string | undefined;
+stopAgent();
 if (action === 'install') {
-  const node = stableNode();
+  const node = stableExecutable();
   const codex = loginPath('codex');
-  opencode = loginPath('opencode');
+  const opencode = loginPath('opencode');
   const path = [
     ...new Set([
       dirname(node),
@@ -154,6 +174,7 @@ if (action === 'install') {
   await mkdir(runtime, { mode: 0o700, recursive: true });
   const modules = [
     'bridge/host.ts',
+    ...(mac ? ['bridge/agent.ts'] : []),
     'bridge/framing.ts',
     'bridge/process.ts',
     'bridge/codex.ts',
@@ -189,6 +210,13 @@ if (action === 'install') {
           ),
         )),
   };
+  const nodeArgs = [node, '--disable-warning=ExperimentalWarning'];
+  const agentArgs = [...nodeArgs, agent, socket];
+  if (mac) {
+    await mkdir(dirname(socket), { recursive: true, mode: 0o700 });
+    await mkdir(dirname(agentFile), { recursive: true });
+    await atomicWrite(agentFile, agentPlist(agentArgs, variables));
+  }
   await atomicWrite(
     launcher,
     [
@@ -198,17 +226,24 @@ if (action === 'install') {
             'unset CODEX_HOME XDG_CONFIG_HOME XDG_DATA_HOME XDG_CACHE_HOME OPENCODE_DB OPENCODE_CONFIG OPENCODE_CONFIG_DIR',
           ]
         : []),
-      ...Object.entries(variables).map(
+      ...Object.entries(mac ? {} : variables).map(
         ([key, value]) => 'export ' + key + '=' + quote(value),
       ),
       'exec ' +
-        quote(node) +
-        ' --disable-warning=ExperimentalWarning ' +
-        quote(join(runtime, 'bridge/host.ts')),
+        (mac
+          ? [...agentArgs, '--connect']
+          : [...nodeArgs, join(runtime, 'bridge/host.ts')]
+        )
+          .map(quote)
+          .join(' '),
       '',
     ].join('\n'),
     0o700,
   );
+  if (mac && !root)
+    execFileSync('/bin/launchctl', ['bootstrap', agentDomain, agentFile], {
+      stdio: 'inherit',
+    });
 }
 
 let count = 0;
@@ -257,17 +292,17 @@ for (const [macPath, linuxPath, app, executables] of targets) {
   }
 }
 if (action === 'uninstall') {
+  if (mac) {
+    await rm(agentFile, { force: true });
+    await rm(socket, { force: true });
+    await rm(join(data, 'opencode-runtime'), { force: true, recursive: true });
+  }
   await rm(launcher, { force: true });
   await rm(opencodeTmp, { force: true, recursive: true });
   await rm(runtime, { force: true, recursive: true });
   console.log('MyNeuroTranslate bridge uninstalled.');
 } else {
   await access(launcher, constants.X_OK);
-  if (mac && !root && opencode) {
-    await rm(opencodeTmp, { force: true, recursive: true });
-    if (!(await warmUp()))
-      console.warn('OpenCode did not start. Run the install again later.');
-  }
   console.log(
     'MyNeuroTranslate bridge installed for ' + count + ' browser profiles.',
   );

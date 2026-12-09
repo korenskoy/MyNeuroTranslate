@@ -1,6 +1,14 @@
 // @vitest-environment node
 import { spawn } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import {
+  lstat,
+  mkdir,
+  mkdtemp,
+  readFile,
+  rename,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
 import { endianness } from 'node:os';
 import { join, resolve } from 'node:path';
 import { Readable } from 'node:stream';
@@ -12,7 +20,7 @@ import {
   encodeResponse,
   maxFrameBytes,
 } from '../../bridge/framing';
-import { appData, stableNode } from '../../bridge/paths';
+import { appData, stableExecutable } from '../../bridge/paths';
 import type {
   EngineName,
   NativeRequest,
@@ -69,7 +77,8 @@ describe('native messaging', () => {
 let dir: string;
 let clean: (() => Promise<void>) | undefined;
 beforeEach(async () => {
-  const scratch = resolve('.spikes-tmp');
+  const scratch =
+    process.platform === 'darwin' ? '/tmp' : resolve('.spikes-tmp');
   await mkdir(scratch, { recursive: true });
   dir = await mkdtemp(join(scratch, 'bridge-unit-'));
 });
@@ -297,7 +306,8 @@ it('installs only detected profiles and uninstalls with a replacement root', asy
   };
   await run('install');
   const original = await read(chrome);
-  const path = join(appData(dir, join(dir, '.local/share')), 'bridge-host');
+  const data = appData(dir, join(dir, '.local/share'));
+  const path = join(data, 'bridge-host');
   expect(JSON.parse(original)).toMatchObject({
     path,
     type: 'stdio',
@@ -308,23 +318,83 @@ it('installs only detected profiles and uninstalls with a replacement root', asy
     allowed_extensions: ['myneurotranslate@example.org'],
   });
   const launcher = await readFile(path, 'utf8');
-  for (const binary of [stableNode(), codex, opencode])
-    expect(launcher).toContain(quote(binary));
-  const installed = spawn(path, [], { stdio: ['pipe', 'pipe', 'inherit'] });
-  const exited = new Promise((resolve) => installed.once('close', resolve));
-  try {
-    installed.stdin.write(
-      encodeFrame({ type: 'hello', id: 'start', engine: 'codex' }),
-    );
-    const frame = await decodeFrames(installed.stdout).next();
-    expect(frame.value).toMatchObject({
-      type: 'hello',
-      engines: { codex: { authorized: true } },
-    });
-  } finally {
-    installed.stdin.end();
-    expect(await exited).toBe(0);
+  expect(launcher).toContain(quote(stableExecutable()));
+  const plist = join(
+    dir,
+    'Library/LaunchAgents/com.myneurotranslate.bridge.plist',
+  );
+  if (mac) {
+    const config = await readFile(plist, 'utf8');
+    expect(config).toContain('<key>MNT_OPENCODE_BIN</key>');
+    expect(config).toContain(engineDir);
+    expect(launcher).toContain('--connect');
+  } else {
+    for (const binary of [codex, opencode])
+      expect(launcher).toContain(quote(binary));
   }
+  const socket = join(data, 'ipc/bridge.sock');
+  const agent = mac
+    ? spawn(process.execPath, [join(data, 'bridge/bridge/agent.ts'), socket], {
+        env: {
+          ...process.env,
+          HOME: dir,
+          MNT_CODEX_BIN: codex,
+          MNT_OPENCODE_BIN: opencode,
+          MNT_BRIDGE_DATA: data,
+        },
+        stdio: 'inherit',
+      })
+    : undefined;
+  const agentExited = new Promise((resolve) => agent?.once('close', resolve));
+  if (agent) {
+    clean = async () => {
+      agent.kill();
+      await agentExited;
+    };
+    await expect
+      .poll(async () =>
+        (await lstat(socket).catch(() => undefined))?.isSocket(),
+      )
+      .toBe(true);
+  }
+  async function hello(engine: EngineName) {
+    const installed = spawn(path, [], { stdio: ['pipe', 'pipe', 'inherit'] });
+    const exited = new Promise((resolve) => installed.once('close', resolve));
+    try {
+      installed.stdin.write(
+        encodeFrame({ type: 'hello', id: 'start', engine }),
+      );
+      return (await decodeFrames(installed.stdout).next()).value;
+    } finally {
+      installed.stdin.end();
+      expect(await exited).toBe(0);
+    }
+  }
+  expect(await hello('codex')).toMatchObject({
+    type: 'hello',
+    engines: { codex: { authorized: true } },
+  });
+  expect(await hello('opencode')).toMatchObject({
+    type: 'hello',
+    engines: { opencode: { version: '2.4.2' } },
+  });
+  const updated = opencode + '.new';
+  const originalEngine = await readFile(opencode, 'utf8');
+  await writeFile(
+    updated,
+    originalEngine.replace(
+      'exec ',
+      'export MNT_FIXTURE_OPENCODE_VERSION=2.4.3\nexec ',
+    ),
+    { mode: 0o700 },
+  );
+  await rename(updated, opencode);
+  expect(await hello('opencode')).toMatchObject({
+    type: 'hello',
+    engines: { opencode: { version: '2.4.3' } },
+  });
+  await clean?.();
+  clean = undefined;
   await expect(read(absent)).rejects.toMatchObject({ code: 'ENOENT' });
   await run('install');
   expect(await read(chrome)).toBe(original);
@@ -332,5 +402,7 @@ it('installs only detected profiles and uninstalls with a replacement root', asy
   for (const parent of [chrome, firefox])
     await expect(read(parent)).rejects.toMatchObject({ code: 'ENOENT' });
   await expect(readFile(path)).rejects.toMatchObject({ code: 'ENOENT' });
+  if (mac)
+    await expect(readFile(plist)).rejects.toMatchObject({ code: 'ENOENT' });
   await run('uninstall');
 }, 20_000);

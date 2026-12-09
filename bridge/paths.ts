@@ -10,7 +10,7 @@ export function appData(home = homedir(), data = process.env.XDG_DATA_HOME) {
 
 // Homebrew deletes the versioned Cellar folder on upgrade, but keeps the
 // opt/<formula> link pointing to the current version.
-export function stableNode(node = process.execPath) {
-  const link = node.replace(/\/Cellar\/([^/]+)\/[^/]+\//, '/opt/$1/');
-  return link !== node && existsSync(link) ? link : node;
+export function stableExecutable(file = process.execPath) {
+  const link = file.replace(/\/Cellar\/([^/]+)\/[^/]+\//, '/opt/$1/');
+  return link !== file && existsSync(link) ? link : file;
 }

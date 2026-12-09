@@ -9,13 +9,7 @@ import type { EngineInfo, NativeTranslation } from '../lib/messaging/native.ts';
 import { ProviderError, normalizeError } from '../lib/providers/errors.ts';
 import type { Usage } from '../lib/providers/types.ts';
 import { userCredentials, userProviders } from './opencode-config.ts';
-import {
-  debug,
-  launch,
-  processEnv,
-  releaseQuarantine,
-  untilAborted,
-} from './process.ts';
+import { debug, launch, processEnv, untilAborted } from './process.ts';
 
 const titlePrefix = 'MyNeuroTranslate translation · ';
 const deny = { effect: 'deny', action: '*', resource: '*' };
@@ -62,7 +56,8 @@ export class OpenCode {
   private readonly options: {
     file: string;
     dir: string;
-    // Bun reuses libraries it has already unpacked here. See releaseQuarantine.
+    // Bun reuses libraries it unpacks here. On macOS, launchd starts the host
+    // outside the browser so newly unpacked libraries inherit its provenance.
     tmp: string;
     userHome: string;
   };
@@ -181,7 +176,6 @@ export class OpenCode {
       ...(cachedModels && { OPENCODE_DISABLE_MODELS_FETCH: 'true' }),
     };
     const credentials = userCredentials(userHome);
-    await releaseQuarantine(tmp);
     this.lifetime.signal.throwIfAborted();
     const server = launch(
       file,
@@ -255,21 +249,10 @@ export class OpenCode {
       this.startup = undefined;
     }
     if (!this.startup) {
-      const startup = this.start()
-        .catch(async (error) => {
-          // A browser-quarantined library makes Bun crash once; retry unblocked.
-          if (
-            this.lifetime.signal.aborted ||
-            !(await releaseQuarantine(this.options.tmp))
-          )
-            throw error;
-          debug('OpenCode libraries released from quarantine');
-          return this.start();
-        })
-        .catch((error) => {
-          if (this.startup === startup) this.startup = undefined;
-          throw error;
-        });
+      const startup = this.start().catch((error) => {
+        if (this.startup === startup) this.startup = undefined;
+        throw error;
+      });
       this.startup = startup;
     }
     return this.startup;
