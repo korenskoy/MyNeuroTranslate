@@ -30,6 +30,7 @@
   import PreferenceSettings from './PreferenceSettings.svelte';
   import SiteSettings from './SiteSettings.svelte';
   import GlossarySettings from './GlossarySettings.svelte';
+  import Diagnostics from './Diagnostics.svelte';
   import BridgeInstall from '../../lib/ui/BridgeInstall.svelte';
   import ConfirmDialog from '../../lib/ui/ConfirmDialog.svelte';
   import { modelPrice } from '../../lib/usage/prices';
@@ -543,6 +544,7 @@
       </p>
       <p>{t('aboutData')}</p>
       <p>{t('aboutLocalData')}</p>
+      <Diagnostics />
     {:else if welcome && step !== 1}
       {#if settings}
         {#if step === 0}

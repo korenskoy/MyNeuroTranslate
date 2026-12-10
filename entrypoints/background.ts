@@ -19,8 +19,10 @@ import { createProvider } from '../lib/providers';
 import { isEngine } from '../lib/messaging/native';
 import { bridgeStatus } from '../lib/providers/local';
 import { normalizeError, ProviderError } from '../lib/providers/errors';
+import { recordDiagnostic } from '../lib/diagnostics';
 import { settingsItem, withSettingsLock } from '../lib/settings';
 import { secretsItem } from '../lib/settings/secrets';
+import type { Preset } from '../lib/settings/types';
 import { maxTextLength, textPrompt } from '../lib/translate/prompt';
 import { translationCache, translationKey } from '../lib/cache/translations';
 import { charges, spend } from '../lib/usage/accounting';
@@ -31,17 +33,25 @@ import {
   recordHits,
 } from '../lib/usage/storage';
 
-async function runCommand(request: RuntimeRequest) {
+async function runCommand(request: RuntimeRequest, privateWindow: boolean) {
   const signal = AbortSignal.timeout(30_000);
   try {
     if (request.type === 'bridgeStatus') {
       const engine = request.profile.preset;
       if (request.profile.kind !== 'local' || !isEngine(engine))
         throw new ProviderError('bad_output');
-      return {
-        ok: true,
-        value: { bridge: await bridgeStatus(engine, signal) },
-      };
+      const bridge = await bridgeStatus(engine, signal);
+      const error = bridge.engines[engine]?.error;
+
+      if (error)
+        await recordDiagnostic(
+          request.type,
+          engine,
+          new ProviderError(error),
+          privateWindow,
+        );
+
+      return { ok: true, value: { bridge } };
     }
     const provider = await createProvider(request.profile, request.apiKey);
     const value =
@@ -57,9 +67,16 @@ async function runCommand(request: RuntimeRequest) {
           };
     return { ok: true, value };
   } catch (error) {
-    const { code, message } = signal.aborted
-      ? new ProviderError('server')
+    const failure = signal.aborted
+      ? new ProviderError('timeout')
       : normalizeError(error);
+    await recordDiagnostic(
+      request.type,
+      request.profile.preset,
+      failure,
+      privateWindow,
+    );
+    const { code, message } = failure;
     return { ok: false, error: { code, message } };
   }
 }
@@ -69,6 +86,9 @@ async function runTranslation(
   request: TextRequest,
   signal: AbortSignal,
 ) {
+  let privateWindow = true;
+  let preset: Preset | undefined;
+
   try {
     if (!request.text.trim()) throw new ProviderError('bad_output');
     if (request.text.length > maxTextLength)
@@ -107,9 +127,10 @@ async function runTranslation(
       active: true,
       lastFocusedWindow: true,
     });
-    const privateWindow =
+    privateWindow =
       browser.extension.inIncognitoContext ||
       Boolean(port.sender?.tab?.incognito || tab?.incognito);
+    preset = profile.preset;
     const cacheKey = settings.cache.enabled
       ? await translationKey('text', profile, target, request.text)
       : undefined;
@@ -171,9 +192,12 @@ async function runTranslation(
       }
     }
   } catch (error) {
-    const { code, message } = normalizeError(error, signal);
-    if (!signal.aborted)
+    if (!signal.aborted) {
+      const failure = normalizeError(error, signal);
+      await recordDiagnostic('text', preset, failure, privateWindow);
+      const { code, message } = failure;
       sendTextResponse(port, { type: 'error', code, message });
+    }
   }
 }
 
@@ -272,7 +296,9 @@ export default defineBackground(() => {
       !isRuntimeRequest(message)
     )
       return;
-    void runCommand(message).then(sendResponse);
+    const privateWindow =
+      browser.extension.inIncognitoContext || Boolean(sender.tab?.incognito);
+    void runCommand(message, privateWindow).then(sendResponse);
     return true;
   });
 

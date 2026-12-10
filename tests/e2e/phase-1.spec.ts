@@ -248,6 +248,28 @@ test('creates a profile, streams translation, aborts on close and shows an auth 
     await expect(
       reopened.getByRole('button', { name: message('chooseProvider') }),
     ).toBeVisible();
+
+    await options.goto(optionsUrl + '#about');
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await options.bringToFront();
+    await options
+      .getByRole('button', { name: message('diagnosticsCopy') })
+      .click();
+    await expect(
+      options.getByText(message('copied'), { exact: true }),
+    ).toBeVisible();
+    const report = await options.evaluate(() => navigator.clipboard.readText());
+    expect(JSON.parse(report)).toMatchObject({
+      errors: [{ operation: 'text', provider: 'mock', code: 'auth' }],
+    });
+    expect(report).not.toContain(input);
+
+    await options
+      .getByRole('button', { name: message('diagnosticsClear') })
+      .click();
+    await expect(
+      options.getByRole('button', { name: message('diagnosticsCopy') }),
+    ).toBeDisabled();
   } finally {
     await context.close();
   }

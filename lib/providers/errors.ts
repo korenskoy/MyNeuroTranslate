@@ -36,6 +36,7 @@ export class ProviderError extends Error {
   readonly code: ErrorCode;
   readonly retryAfterMs?: number;
   usage?: Usage;
+  httpStatus?: number;
 
   constructor(code: ErrorCode, message: string = code, retryAfterMs?: number) {
     super(message);
@@ -108,5 +109,7 @@ export function normalizeError(
   if (connectionError) return new ProviderError('network');
   if (error instanceof TypeError && status === undefined)
     return new ProviderError('network');
-  return new ProviderError('server');
+  const failure = new ProviderError('server');
+  failure.httpStatus = status;
+  return failure;
 }

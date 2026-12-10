@@ -50,7 +50,7 @@ function connect(): BridgePort {
     if (connected === bridge) connected = undefined;
     clearTimeout(bridge.idle);
     for (const [id, receive] of bridge.pending)
-      receive({ type: 'error', id, code, message: code });
+      receive({ type: 'error', id, code, message: 'bridge_disconnected' });
   });
   return bridge;
 }
@@ -87,10 +87,16 @@ async function* exchange(request: NativeRequest, signal: AbortSignal) {
         frame.type === 'done' ||
         frame.type === 'hello' ||
         frame.type === 'error';
-      if (frame.type === 'error')
-        throw new ProviderError(
-          errorCodes.includes(frame.code) ? frame.code : 'server',
-        );
+      if (frame.type === 'error') {
+        const code = errorCodes.includes(frame.code) ? frame.code : 'server';
+        const detail =
+          frame.message === 'bridge_disconnected'
+            ? 'bridge_disconnected'
+            : code === 'server'
+              ? 'bridge_error'
+              : code;
+        throw new ProviderError(code, detail);
+      }
       yield frame;
       if (finished) return;
     }

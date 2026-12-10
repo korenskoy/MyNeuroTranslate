@@ -32,6 +32,7 @@ import { translationCache, translationKey } from '../cache/translations';
 import { charges, spend } from '../usage/accounting';
 import { recordCharges, recordHits } from '../usage/storage';
 import { weightedLength } from './tokens';
+import { recordDiagnostic } from '../diagnostics';
 
 type Segment = PageSegment & { cacheKey?: string };
 
@@ -289,6 +290,12 @@ async function translate(session: Session, job: Job) {
           message: failure.message,
         });
         for (const active of session.active.keys()) active.abort();
+        await recordDiagnostic(
+          'page',
+          profile.preset,
+          failure,
+          session.privateWindow,
+        );
       } else if (failure.code === 'timeout' && timeouts < 1) {
         session.retries.push({
           ...job,
@@ -319,6 +326,14 @@ async function translate(session: Session, job: Job) {
         } else {
           for (const { id } of remaining)
             segmentError(session, id, failure.code);
+
+          if (remaining.length)
+            await recordDiagnostic(
+              'page',
+              profile.preset,
+              failure,
+              session.privateWindow,
+            );
         }
       }
       return;
@@ -521,12 +536,16 @@ export function createPageSessions(
       pump();
     } catch (error) {
       if (session.failed || session.controller.signal.aborted) return;
-      const { code, message } = normalizeError(
-        error,
-        session.controller.signal,
-      );
+      const failure = normalizeError(error, session.controller.signal);
+      const { code, message } = failure;
       session.failed = true;
       send(session, { type: 'fatal', code, message });
+      await recordDiagnostic(
+        'page',
+        session.profile?.preset,
+        failure,
+        session.privateWindow,
+      );
     }
   }
 

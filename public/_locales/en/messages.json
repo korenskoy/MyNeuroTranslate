@@ -384,6 +384,14 @@
   "aboutLocalData": {
     "message": "The extension stores API keys, settings, cached translations, and spending records in this browser. Requests to an API use the key for authentication. The extension has no server or telemetry."
   },
+  "diagnosticsTitle": { "message": "Error log" },
+  "diagnosticsHint": {
+    "message": "This browser keeps up to 100 recent errors or 16 KiB, whichever is smaller. The log contains no translation text, URLs, or keys. Private windows are not logged."
+  },
+  "diagnosticsCopy": { "message": "Copy error log" },
+  "diagnosticsClear": { "message": "Clear error log" },
+  "diagnosticsEmpty": { "message": "No errors recorded." },
+  "diagnosticsReadError": { "message": "Couldn’t read the error log." },
   "knownLanguages": {
     "message": "Languages I know"
   },
