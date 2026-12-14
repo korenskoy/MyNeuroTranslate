@@ -3,6 +3,7 @@ import { lstat, unlink } from 'node:fs/promises';
 import { createConnection, createServer } from 'node:net';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stableExecutable } from './paths.ts';
 
 const [path, mode] = process.argv.slice(2);
 if (!path || (mode !== undefined && mode !== '--connect'))
@@ -41,9 +42,10 @@ if (mode === '--connect') {
   }
 
   const host = fileURLToPath(new URL('./host.ts', import.meta.url));
+  const node = stableExecutable();
   const workers = new Set<ChildProcess>();
   const server = createServer({ pauseOnConnect: true }, (socket) => {
-    const worker = spawn(process.execPath, [...process.execArgv, host], {
+    const worker = spawn(node, [...process.execArgv, host], {
       stdio: [socket, socket, 'ignore'],
     });
     workers.add(worker);

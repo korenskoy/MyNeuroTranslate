@@ -7,10 +7,12 @@ import {
   readFile,
   rename,
   rm,
+  symlink,
   writeFile,
 } from 'node:fs/promises';
 import { endianness } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { Readable } from 'node:stream';
 import { setTimeout as delay } from 'node:timers/promises';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -88,7 +90,7 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-async function startBridge() {
+async function startBridge(openCodeDb = ':memory:') {
   const child = spawn(
     process.execPath,
     ['--disable-warning=ExperimentalWarning', 'bridge/host.ts'],
@@ -97,7 +99,7 @@ async function startBridge() {
         ...process.env,
         HOME: dir,
         XDG_CACHE_HOME: dir,
-        OPENCODE_DB: ':memory:',
+        OPENCODE_DB: openCodeDb,
         CODEX_HOME: join(dir, '.codex'),
         MNT_BRIDGE_DATA: dir,
         MNT_CODEX_BIN: await fakeEngine(dir, 'codex'),
@@ -204,6 +206,44 @@ it('validates bridge requests and handles Codex deltas, usage, tools, cancellati
     usage: { inputTokens: 18, outputTokens: 6, billing: 'subscription' },
   });
 }, 15_000);
+
+it.each([
+  ['waits for the OpenCode Go catalog', true],
+  ['keeps available models when the OpenCode account has no Go catalog', false],
+])(
+  '%s',
+  async (_title, hasGo) => {
+    const path = join(dir, 'opencode.db');
+    const db = new DatabaseSync(path);
+    db.exec(`
+    CREATE TABLE credential (
+      id, integration_id, label, value, connector_id, method_id, active
+    );
+  `);
+    db.prepare(
+      "INSERT INTO credential VALUES ('fixture', 'opencode', 'OpenCode', ?, NULL, NULL, 1)",
+    ).run(JSON.stringify({ type: 'oauth', access: hasGo ? 'go' : 'no-go' }));
+    db.close();
+    const bridge = await startBridge(path);
+    const [hello] = await bridge.request({
+      type: 'hello',
+      id: 'hello',
+      engine: 'opencode',
+    });
+    expect(hello).toMatchObject({
+      engines: {
+        opencode: {
+          authorized: true,
+          models: [
+            { id: 'probe/fixture-free' },
+            ...(hasGo ? [{ id: 'opencode-go/fixture' }] : []),
+          ],
+        },
+      },
+    });
+  },
+  10_000,
+);
 
 it('authenticates to OpenCode and deletes sessions after completion, tool calls, cancellation, errors and restart', async () => {
   const bridge = await startBridge();
@@ -333,8 +373,28 @@ it('installs only detected profiles and uninstalls with a replacement root', asy
       expect(launcher).toContain(quote(binary));
   }
   const socket = join(data, 'ipc/bridge.sock');
-  const agent = mac
-    ? spawn(process.execPath, [join(data, 'bridge/bridge/agent.ts'), socket], {
+
+  if (mac) {
+    const agentPath = join(data, 'bridge/bridge/agent.ts');
+    const cellarNode = join(dir, 'Cellar/node@24/old/bin/node');
+    const optNode = join(dir, 'opt/node@24/bin/node');
+    const preload = join(dir, 'simulate-homebrew.mjs');
+
+    for (const binary of [cellarNode, optNode]) {
+      await mkdir(dirname(binary), { recursive: true });
+      await symlink(process.execPath, binary);
+    }
+
+    await writeFile(
+      preload,
+      `if (process.argv[1] === ${JSON.stringify(agentPath)})\n` +
+        `  Object.defineProperty(process, 'execPath', { value: ${JSON.stringify(cellarNode)} });\n`,
+    );
+
+    const agent = spawn(
+      process.execPath,
+      ['--import', preload, agentPath, socket],
+      {
         env: {
           ...process.env,
           HOME: dir,
@@ -343,10 +403,9 @@ it('installs only detected profiles and uninstalls with a replacement root', asy
           MNT_BRIDGE_DATA: data,
         },
         stdio: 'inherit',
-      })
-    : undefined;
-  const agentExited = new Promise((resolve) => agent?.once('close', resolve));
-  if (agent) {
+      },
+    );
+    const agentExited = new Promise((resolve) => agent.once('close', resolve));
     clean = async () => {
       agent.kill();
       await agentExited;
@@ -356,6 +415,8 @@ it('installs only detected profiles and uninstalls with a replacement root', asy
         (await lstat(socket).catch(() => undefined))?.isSocket(),
       )
       .toBe(true);
+    // Homebrew removes the old executable while launchd keeps the agent running.
+    await rm(cellarNode);
   }
   async function hello(engine: EngineName) {
     const installed = spawn(path, [], { stdio: ['pipe', 'pipe', 'inherit'] });

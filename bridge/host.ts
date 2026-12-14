@@ -18,7 +18,7 @@ import { OpenCode } from './opencode.ts';
 import { appData } from './paths.ts';
 import { debug, type Engine } from './process.ts';
 
-const version = '0.1.1';
+const version = '0.1.3';
 const home = homedir();
 const data = process.env.MNT_BRIDGE_DATA || appData();
 await mkdir(data, { recursive: true, mode: 0o700 });

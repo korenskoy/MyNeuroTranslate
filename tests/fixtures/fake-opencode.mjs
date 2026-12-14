@@ -31,6 +31,8 @@ let present = true;
 let archived = false;
 let model = false;
 let system = false;
+let hasGo = false;
+let consoleModelRequests = 0;
 const server = createServer(async (request, response) => {
   assert.equal(request.headers.authorization, expected);
   assert.equal(basename(request.headers['x-opencode-directory']), 'cwd');
@@ -48,6 +50,9 @@ const server = createServer(async (request, response) => {
     return json({
       data: [
         { id: 'fixture-free', providerID: 'probe', variants: [{ id: 'fast' }] },
+        ...(hasGo && ++consoleModelRequests >= 3
+          ? [{ id: 'fixture', providerID: 'opencode-go' }]
+          : []),
       ],
     });
   if (path === '/api/session' && request.method === 'GET')
@@ -78,6 +83,10 @@ const server = createServer(async (request, response) => {
   let raw = '';
   for await (const part of request) raw += part;
   const body = raw ? JSON.parse(raw) : {};
+  if (path === '/api/credential' && request.method === 'POST') {
+    hasGo = body.integrationID === 'opencode' && body.value.access === 'go';
+    return empty();
+  }
   if (path.endsWith('/model') && request.method === 'POST') {
     assert.deepEqual(body.model, {
       providerID: 'probe',

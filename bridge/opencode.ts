@@ -176,6 +176,9 @@ export class OpenCode {
       ...(cachedModels && { OPENCODE_DISABLE_MODELS_FETCH: 'true' }),
     };
     const credentials = userCredentials(userHome);
+    const hasConsoleCredential = credentials.some(
+      ({ integrationID }) => integrationID === 'opencode',
+    );
     this.lifetime.signal.throwIfAborted();
     const server = launch(
       file,
@@ -217,13 +220,20 @@ export class OpenCode {
       const { version } = await this.request<{ version: string }>('/api/info');
       let models: Model[] = [];
       for (let attempt = 0; attempt < 12; attempt++) {
+        if (attempt) await delay(500, undefined, { signal: server.signal });
         const { data } = await this.request<{ data: Model[] }>(
           '/api/model?location%5Bdirectory%5D=' +
             encodeURIComponent(server.cwd),
         );
         models = data.filter(({ enabled }) => enabled !== false);
-        if (models.length) break;
-        await delay(500, undefined, { signal: server.signal });
+        // Console loads its account catalog in the background after credential
+        // import. The initial (nonempty) public catalog may not include Go yet.
+        if (
+          models.length &&
+          (!hasConsoleCredential ||
+            models.some(({ providerID }) => providerID === 'opencode-go'))
+        )
+          break;
       }
       return {
         found: true,
